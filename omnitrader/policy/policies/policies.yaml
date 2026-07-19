@@ -1,0 +1,32 @@
+# OmniTrader Default Policy Rules
+# Add/modify rules here — no code changes required.
+
+rules:
+  - name: "Minimum Confidence Gate"
+    type: min_confidence
+    threshold: 0.60
+    enabled: true
+    description: "Reject trades below 60% confidence"
+
+  - name: "Max Trades Per Day"
+    type: max_trades_per_day
+    limit: 10
+    enabled: true
+    description: "No more than 10 trades per trading day"
+
+  - name: "No Friday Leverage"
+    type: no_friday_leverage
+    enabled: true
+    description: "Disable leveraged positions on Fridays (weekend gap risk)"
+
+  - name: "Max Position Concentration"
+    type: max_position_pct
+    threshold: 0.25
+    enabled: true
+    description: "No single position exceeds 25% of portfolio value"
+
+  - name: "VIX Circuit Breaker"
+    type: vix_limit
+    threshold: 35
+    enabled: true
+    description: "Pause new positions when VIX exceeds 35"

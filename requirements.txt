@@ -1,0 +1,36 @@
+# OmniTrader — Requirements
+# Core
+pydantic>=2.0
+pyyaml>=6.0
+numpy>=1.24
+pandas>=2.0
+
+# Market Data
+yfinance>=0.2.30
+feedparser>=6.0
+
+# LLM Providers (install the ones you need)
+openai>=1.0
+# anthropic>=0.25
+# google-generativeai>=0.5
+
+# Terminal UI
+rich>=13.0
+
+# Optional: local LLM
+# requests  # for Ollama (already in stdlib for most installs)
+fastapi>=0.100.0
+uvicorn>=0.23.0
+mcp[cli]>=0.1.0
+
+# Phase 3: Scheduler
+apscheduler>=3.10
+
+# Phase 3: Observability (optional — graceful no-op if missing)
+# opentelemetry-api>=1.0
+# opentelemetry-sdk>=1.0
+# opentelemetry-exporter-otlp-proto-http>=1.0
+
+# Phase 3: Notifications (webhook)
+requests>=2.28
+

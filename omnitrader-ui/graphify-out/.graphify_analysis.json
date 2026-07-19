@@ -1,0 +1,155 @@
+{
+  "communities": {
+    "0": [
+      "oxlint",
+      "package_devdependencies",
+      "package_devdependencies_oxlint",
+      "package_devdependencies_types_react",
+      "package_devdependencies_types_react_dom",
+      "package_devdependencies_vite",
+      "package_devdependencies_vitejs_plugin_react",
+      "types_react",
+      "types_react_dom",
+      "vite",
+      "vitejs_plugin_react"
+    ],
+    "1": [
+      "package",
+      "package_name",
+      "package_private",
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_dev",
+      "package_scripts_lint",
+      "package_scripts_preview",
+      "package_type",
+      "package_version"
+    ],
+    "2": [
+      "axios",
+      "lucide_react",
+      "package_dependencies",
+      "package_dependencies_axios",
+      "package_dependencies_lucide_react",
+      "package_dependencies_react",
+      "package_dependencies_react_dom",
+      "react",
+      "react_dom"
+    ],
+    "3": [
+      "oxlintrc",
+      "oxlintrc_plugins",
+      "oxlintrc_rules",
+      "oxlintrc_rules_react_only_export_components",
+      "oxlintrc_rules_react_rules_of_hooks",
+      "oxlintrc_schema",
+      "ref_oxc",
+      "ref_warn"
+    ],
+    "4": [
+      "src_app",
+      "src_app_app",
+      "src_components_marketcalendar",
+      "src_components_marketcalendar_marketcalendar",
+      "src_components_tradecard_tradecard",
+      "src_main"
+    ],
+    "5": [
+      "ref_react",
+      "src_components_agentbreakdown",
+      "src_components_agentbreakdown_agentbreakdown",
+      "src_components_tradecard"
+    ],
+    "6": [
+      "src_components_portfoliostats",
+      "src_components_portfoliostats_portfoliostats"
+    ],
+    "7": [
+      "src_components_risklab",
+      "src_components_risklab_risklab"
+    ],
+    "8": [
+      "vite_config"
+    ]
+  },
+  "cohesion": {
+    "0": 0.18181818181818182,
+    "1": 0.2,
+    "2": 0.2222222222222222,
+    "3": 0.25,
+    "4": 0.4666666666666667,
+    "5": 0.8333333333333334,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0
+  },
+  "gods": [
+    {
+      "id": "ref_react",
+      "label": "react",
+      "degree": 8
+    },
+    {
+      "id": "package_scripts",
+      "label": "scripts",
+      "degree": 5
+    },
+    {
+      "id": "oxlintrc_plugins",
+      "label": "plugins",
+      "degree": 3
+    },
+    {
+      "id": "oxlintrc_rules",
+      "label": "rules",
+      "degree": 3
+    },
+    {
+      "id": "oxlintrc_rules_react_only_export_components",
+      "label": "react/only-export-components",
+      "degree": 2
+    },
+    {
+      "id": "package_dependencies_axios",
+      "label": "axios",
+      "degree": 2
+    },
+    {
+      "id": "package_dependencies_lucide_react",
+      "label": "lucide-react",
+      "degree": 2
+    },
+    {
+      "id": "package_dependencies_react",
+      "label": "react",
+      "degree": 2
+    },
+    {
+      "id": "package_dependencies_react_dom",
+      "label": "react-dom",
+      "degree": 2
+    },
+    {
+      "id": "package_devdependencies_types_react",
+      "label": "@types/react",
+      "degree": 2
+    }
+  ],
+  "surprises": [
+    {
+      "source": "plugins",
+      "target": "react",
+      "source_files": [
+        ".oxlintrc.json",
+        ".oxlintrc.json"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "extends",
+      "note": "Bridges community 3 \u2192 community 5"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

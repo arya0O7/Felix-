@@ -1,0 +1,228 @@
+{
+  "main": {
+    "id": "a639bb97eb4cff31",
+    "type": "split",
+    "children": [
+      {
+        "id": "4011a431bdafeafa",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "615932da4bade9a0",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Graph view"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "04fac9672539e7e6",
+    "type": "split",
+    "children": [
+      {
+        "id": "bf849bd0bcd79682",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "cebad5396bb4dbb6",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "4432c587d010a751",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "8bc05eb7eac9afc8",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "eebe5645a6b5c040",
+    "type": "split",
+    "children": [
+      {
+        "id": "525d45282bdceca1",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "19e9ad8061120894",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "09a9681ffceab263",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "1920c2196f2cd386",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "967e4d4d2f17b7e2",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "50bb5a28d5a1810b",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "615932da4bade9a0",
+  "lastOpenFiles": [
+    "omnitrader/agents/plugins/__pycache__/options_agent.cpython-314.pyc",
+    "omnitrader/agents/plugins/__pycache__/__init__.cpython-314.pyc",
+    "omnitrader/agents/plugins/__pycache__",
+    "omnitrader/agents/plugins/volatility_agent.py",
+    "omnitrader/agents/plugins/crypto_agent.py",
+    "omnitrader/agents/plugins/options_agent.py",
+    "omnitrader/agents/plugins/__init__.py",
+    "omnitrader/agents/plugins",
+    "temp_hermes_agent/optional-skills/creative/concept-diagrams/SKILL.md",
+    "omnitrader/models/model_router.py",
+    "omnitrader/models/__init__.py",
+    "omnitrader/models",
+    "path/to/venv/lib/python3.14/site-packages/pip-26.1.2.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md",
+    "path/to/venv/lib/python3.14/site-packages/~ip/_vendor/idna/LICENSE.md",
+    "path/to/venv/lib/python3.14/site-packages/~ip-26.1.1.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md",
+    "path/to/venv/lib/python3.14/site-packages/pip-26.1.1.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md",
+    "path/to/venv/lib/python3.14/site-packages/pip/_vendor/idna/LICENSE.md",
+    "temp_hermes_agent/website/docs/user-guide/features/overview.md",
+    "temp_hermes_agent/website/i18n/zh-Hans/docusaurus-plugin-content-docs/current/user-guide/skills/optional/creative/creative-concept-diagrams.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/langchain_experimental/cpal/README.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/anthropic/lib/google_cloud/README.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/anthropic/lib/foundry.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/langsmith/sandbox/README.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/langsmith/cli/README.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/openai/resources/webhooks/api.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/openai/resources/responses/api.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/openai/resources/realtime/api.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/openai/resources/conversations/api.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/httpx-0.28.1.dist-info/licenses/LICENSE.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/httpcore-1.0.9.dist-info/licenses/LICENSE.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/docstring_parser-0.18.0.dist-info/licenses/LICENSE.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/idna-3.18.dist-info/licenses/LICENSE.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/numpy-2.5.1.dist-info/licenses/numpy/_core/src/npysort/x86-simd-sort/LICENSE.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/numpy-2.5.1.dist-info/licenses/numpy/random/src/splitmix64/LICENSE.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/numpy-2.5.1.dist-info/licenses/numpy/random/src/sfc64/LICENSE.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/numpy-2.5.1.dist-info/licenses/numpy/random/src/philox/LICENSE.md",
+    "TradingAgents/venv/lib/python3.14/site-packages/images/tqdm.gif",
+    "TradingAgents/venv/lib/python3.14/site-packages/images/logo.gif",
+    "TradingAgents/assets/cli/cli_transaction.png",
+    "TradingAgents/assets/cli/cli_technical.png",
+    "TradingAgents/assets/cli/cli_init.png",
+    "TradingAgents/assets/cli/cli_news.png",
+    "TradingAgents/assets/trader.png",
+    "TradingAgents/assets/schema.png",
+    "TradingAgents/assets/risk.png",
+    "TradingAgents/assets/researcher.png"
+  ]
+}
