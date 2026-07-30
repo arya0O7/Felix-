@@ -1,7 +1,7 @@
 [project]
-name = "felix"
+name = "hermes-x"
 version = "0.1.0"
-description = "Felix - Institutional-Grade AI Trading Operating System"
+description = "Hermes X - Institutional-Grade AI Trading Operating System"
 requires-python = ">=3.12"
 
 [tool.ruff]

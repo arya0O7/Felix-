@@ -1,14 +1,14 @@
-# Felix
+# Hermes X
 
 **Institutional-Grade AI Trading Operating System**
 
-Felix is a modular, event-driven trading platform that integrates AI agents, real-time market data, technical indicators, and broker execution into a unified operating system for algorithmic trading.
+Hermes X is a modular, event-driven trading platform that integrates AI agents, real-time market data, technical indicators, and broker execution into a unified operating system for algorithmic trading.
 
 ---
 
 ## Architecture
 
-Felix is built on a **clean architecture monolith** designed for future decomposition into microservices.
+Hermes X is built on a **clean architecture monolith** designed for future decomposition into microservices.
 
 ```
 ┌──────────────┐     ┌──────────────┐     ┌──────────────────┐

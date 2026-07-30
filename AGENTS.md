@@ -4,7 +4,7 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## Project Overview
 
-Felix is an institutional-grade AI trading operating system. Event-driven clean architecture monolith (Python/FastAPI backend + React/Vite frontend), designed for future microservice decomposition.
+Hermes X is an institutional-grade AI trading operating system. Event-driven clean architecture monolith (Python/FastAPI backend + React/Vite frontend), designed for future microservice decomposition.
 
 ## Commands
 

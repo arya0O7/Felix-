@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     )
 
     # --- Application ---
-    app_name: str = "Felix"
+    app_name: str = "Hermes X"
     app_version: str = "0.1.0"
     debug: bool = False
     environment: str = "development"
