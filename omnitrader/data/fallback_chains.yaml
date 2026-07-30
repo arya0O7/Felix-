@@ -1,0 +1,301 @@
+# OmniTrader Smart Fallback Chains
+# IP-ban-risk-ordered data source chains per market
+# Copied from Vibe-Trading's multi-source architecture
+#
+# Each chain tries sources in order. First to return data wins.
+# Later sources are fallbacks for rate-limit / IP-ban / downtime.
+
+chains:
+
+  # ── US Equities ────────────────────────────────────────
+  us:
+    - name: yfinance
+      type: rest
+      priority: 0          # Always available, no API key
+      timeout_seconds: 15
+      free: true
+
+    - name: openbb
+      type: rest
+      priority: 1
+      requires: openbb
+      timeout_seconds: 30
+
+    - name: stooq
+      type: rest
+      priority: 2
+      free: true
+      timeout_seconds: 10
+      description: "Free US/PL fallback"
+
+    - name: yahoo_web
+      type: web
+      priority: 3
+      free: true
+      timeout_seconds: 10
+      description: "Web scrape fallback — no API key, higher ban risk"
+
+    - name: finnhub
+      type: rest
+      priority: 4
+      requires: finnhub_api_key
+      timeout_seconds: 15
+
+    - name: alpha_vantage
+      type: rest
+      priority: 5
+      requires: alpha_vantage_api_key
+      timeout_seconds: 20
+
+    - name: tiingo
+      type: rest
+      priority: 6
+      requires: tiingo_api_key
+      timeout_seconds: 15
+
+    - name: local_cache
+      type: file
+      priority: 99
+      free: true
+      format: parquet
+
+  # ── Crypto ─────────────────────────────────────────────
+  crypto:
+    - name: ccxt
+      type: rest
+      priority: 0
+      free: true
+      description: "100+ exchange aggregator"
+      timeout_seconds: 15
+
+    - name: okx
+      type: rest
+      priority: 1
+      free: true
+      timeout_seconds: 10
+
+    - name: binance
+      type: rest
+      priority: 2
+      free: true
+      timeout_seconds: 10
+
+    - name: yfinance_crypto
+      type: rest
+      priority: 3
+      free: true
+      description: "BTC-USD, ETH-USD via yfinance"
+      timeout_seconds: 15
+
+    - name: local_cache
+      type: file
+      priority: 99
+      free: true
+      format: parquet
+
+  # ── Hong Kong ──────────────────────────────────────────
+  hk:
+    - name: yfinance
+      type: rest
+      priority: 0
+      free: true
+      note: "Append .HK suffix"
+      timeout_seconds: 15
+
+    - name: alpha_vantage
+      type: rest
+      priority: 1
+      requires: alpha_vantage_api_key
+      timeout_seconds: 20
+
+    - name: local_cache
+      type: file
+      priority: 99
+      free: true
+      format: parquet
+
+  # ── Chinese A-shares ───────────────────────────────────
+  cn:
+    - name: eastmoney
+      type: rest
+      priority: 0
+      free: true
+      description: "Free web API, no key needed"
+      timeout_seconds: 15
+
+    - name: baostock
+      type: rest
+      priority: 1
+      free: true
+      timeout_seconds: 15
+
+    - name: akshare
+      type: rest
+      priority: 2
+      free: true
+      timeout_seconds: 15
+
+    - name: tushare
+      type: rest
+      priority: 3
+      requires: tushare_api_key
+      timeout_seconds: 20
+
+    - name: local_cache
+      type: file
+      priority: 99
+      free: true
+      format: parquet
+
+  # ── India ──────────────────────────────────────────────
+  india:
+    - name: yfinance
+      type: rest
+      priority: 0
+      free: true
+      note: "Append .NS suffix"
+      timeout_seconds: 15
+
+    - name: yahoo_web
+      type: web
+      priority: 1
+      free: true
+      timeout_seconds: 15
+
+    - name: local_cache
+      type: file
+      priority: 99
+      free: true
+      format: parquet
+
+  # ── UK / London ────────────────────────────────────────
+  uk:
+    - name: yfinance
+      type: rest
+      priority: 0
+      free: true
+      note: "Append .L suffix"
+      timeout_seconds: 15
+
+    - name: stooq
+      type: rest
+      priority: 1
+      free: true
+      timeout_seconds: 10
+
+    - name: local_cache
+      type: file
+      priority: 99
+      free: true
+      format: parquet
+
+  # ── Japan / Tokyo ──────────────────────────────────────
+  jp:
+    - name: yfinance
+      type: rest
+      priority: 0
+      free: true
+      note: "Append .T suffix"
+      timeout_seconds: 15
+
+    - name: local_cache
+      type: file
+      priority: 99
+      free: true
+      format: parquet
+
+  # ── Canada / TSX ───────────────────────────────────────
+  ca:
+    - name: yfinance
+      type: rest
+      priority: 0
+      free: true
+      note: "Append .TO suffix"
+      timeout_seconds: 15
+
+    - name: stooq
+      type: rest
+      priority: 1
+      free: true
+      timeout_seconds: 10
+
+    - name: local_cache
+      type: file
+      priority: 99
+      free: true
+      format: parquet
+
+  # ── Forex ──────────────────────────────────────────────
+  forex:
+    - name: yfinance
+      type: rest
+      priority: 0
+      free: true
+      note: "Use XXXXYYY=X format"
+      timeout_seconds: 15
+
+    - name: oanda
+      type: rest
+      priority: 1
+      requires: oanda_api_key
+      timeout_seconds: 15
+
+    - name: local_cache
+      type: file
+      priority: 99
+      free: true
+      format: parquet
+
+  # ── Macro / Economic Data ──────────────────────────────
+  macro:
+    - name: fred
+      type: rest
+      priority: 0
+      requires: fred_api_key
+      timeout_seconds: 15
+      description: "FRED economic data — GDP, CPI, unemployment"
+
+    - name: akshare_macro
+      type: rest
+      priority: 1
+      free: true
+      timeout_seconds: 15
+      description: "CN economic data via AKShare"
+
+    - name: trading_economics
+      type: rest
+      priority: 2
+      requires: trading_economics_api_key
+      timeout_seconds: 20
+
+    - name: local_cache
+      type: file
+      priority: 99
+      free: true
+      format: parquet
+
+# ── Market detection rules ──────────────────────────────
+# Map ticker patterns to chain names
+detection:
+  # Suffix-based
+  ".HK": hk
+  ".T": jp
+  ".L": uk
+  ".TO": ca
+  ".V": ca
+  ".NS": india
+  ".SS": cn
+  ".SZ": cn
+
+  # Prefix-based
+  "^": macro                   # ^GSPC, ^VIX etc. — indices
+  "BTC": crypto
+  "ETH": crypto
+  "XRP": crypto
+  "SOL": crypto
+
+  # Defaults
+  default: us
+  default_crypto: crypto
+  default_forex: forex
+  default_macro: macro

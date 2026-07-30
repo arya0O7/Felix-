@@ -1,0 +1,163 @@
+/* Project-specific code styling for Omnitrader */
+
+:root {
+  --code-bg: #1e1e2e;
+  --code-border: #313244;
+  --code-keyword: #cba6f7;
+  --code-function: #89b4fa;
+  --code-string: #a6e3a1;
+  --code-comment: #6c7086;
+  --code-number: #fab387;
+  --code-operator: #f9e2af;
+}
+
+/* Dark theme code blocks */
+.markdown-preview-view pre,
+.markdown-preview-view code {
+  background-color: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 6px;
+}
+
+.markdown-preview-view pre {
+  padding: 1em;
+  overflow-x: auto;
+}
+
+.markdown-preview-view pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+/* Syntax highlighting for Python */
+.markdown-preview-view .language-python .token.keyword,
+.markdown-preview-view .language-py .token.keyword {
+  color: var(--code-keyword);
+}
+
+.markdown-preview-view .language-python .token.function,
+.markdown-preview-view .language-py .token.function {
+  color: var(--code-function);
+}
+
+.markdown-preview-view .language-python .token.string,
+.markdown-preview-view .language-py .token.string {
+  color: var(--code-string);
+}
+
+.markdown-preview-view .language-python .token.comment,
+.markdown-preview-view .language-py .token.comment {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+.markdown-preview-view .language-python .token.number,
+.markdown-preview-view .language-py .token.number {
+  color: var(--code-number);
+}
+
+.markdown-preview-view .language-python .token.operator,
+.markdown-preview-view .language-py .token.operator {
+  color: var(--code-operator);
+}
+
+/* Syntax highlighting for JavaScript/TypeScript/JSX */
+.markdown-preview-view .language-javascript .token.keyword,
+.markdown-preview-view .language-js .token.keyword,
+.markdown-preview-view .language-typescript .token.keyword,
+.markdown-preview-view .language-ts .token.keyword,
+.markdown-preview-view .language-jsx .token.keyword,
+.markdown-preview-view .language-tsx .token.keyword {
+  color: var(--code-keyword);
+}
+
+.markdown-preview-view .language-javascript .token.function,
+.markdown-preview-view .language-js .token.function,
+.markdown-preview-view .language-typescript .token.function,
+.markdown-preview-view .language-ts .token.function,
+.markdown-preview-view .language-jsx .token.function,
+.markdown-preview-view .language-tsx .token.function {
+  color: var(--code-function);
+}
+
+.markdown-preview-view .language-javascript .token.string,
+.markdown-preview-view .language-js .token.string,
+.markdown-preview-view .language-typescript .token.string,
+.markdown-preview-view .language-ts .token.string,
+.markdown-preview-view .language-jsx .token.string,
+.markdown-preview-view .language-tsx .token.string {
+  color: var(--code-string);
+}
+
+.markdown-preview-view .language-javascript .token.comment,
+.markdown-preview-view .language-js .token.comment,
+.markdown-preview-view .language-typescript .token.comment,
+.markdown-preview-view .language-ts .token.comment,
+.markdown-preview-view .language-jsx .token.comment,
+.markdown-preview-view .language-tsx .token.comment {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+/* Custom callout styling for trading strategies */
+.callout[data-callout="strategy"] {
+  --callout-color: 139, 92, 246;
+  --callout-icon: lucide-zap;
+}
+
+.callout[data-callout="risk"] {
+  --callout-color: 239, 68, 68;
+  --callout-icon: lucide-alert-triangle;
+}
+
+.callout[data-callout="backtest"] {
+  --callout-color: 34, 197, 94;
+  --callout-icon: lucide-bar-chart-2;
+}
+
+.callout[data-callout="regime"] {
+  --callout-color: 59, 130, 246;
+  --callout-icon: lucide-git-branch;
+}
+
+/* File explorer: highlight key project files */
+.nav-file-title[data-path$="main.py"],
+.nav-file-title[data-path$="server.py"],
+.nav-file-title[data-path$="controller.py"],
+.nav-file-title[data-path$="regime_memory.py"],
+.nav-file-title[data-path$="execution_memory.py"] {
+  font-weight: 600;
+  color: var(--text-accent);
+}
+
+/* Reduce graph view node size for cleaner view */
+.graph-view.color-fill-1 { fill: #cba6f7; }
+.graph-view.color-fill-2 { fill: #89b4fa; }
+.graph-view.color-fill-3 { fill: #a6e3a1; }
+.graph-view.color-fill-4 { fill: #fab387; }
+.graph-view.color-fill-5 { fill: #f9e2af; }
+.graph-view.color-fill-6 { fill: #f5c2e7; }
+
+/* Table styling for backtest results */
+.markdown-preview-view table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1em 0;
+}
+
+.markdown-preview-view th,
+.markdown-preview-view td {
+  border: 1px solid var(--code-border);
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+
+.markdown-preview-view th {
+  background-color: var(--code-bg);
+  font-weight: 600;
+}
+
+.markdown-preview-view tr:nth-child(even) td {
+  background-color: rgba(99, 102, 241, 0.05);
+}

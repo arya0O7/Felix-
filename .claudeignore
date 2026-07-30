@@ -1,0 +1,2 @@
+# Ignore Graphify output directory from AI assistant indexing/context
+graphify-out/
