@@ -1,0 +1,12 @@
+[project]
+name = "felix"
+version = "0.1.0"
+description = "Felix - Institutional-Grade AI Trading Operating System"
+requires-python = ">=3.12"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "A", "C4", "SIM", "TCH", "RUF"]

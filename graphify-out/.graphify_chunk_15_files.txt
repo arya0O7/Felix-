@@ -1,0 +1,10 @@
+/Users/arya/Downloads/Hermes X/backend/requirements-dev.txt
+/Users/arya/Downloads/Hermes X/backend/requirements.txt
+/Users/arya/Downloads/Hermes X/docker-compose.prod.yml
+/Users/arya/Downloads/Hermes X/docker-compose.yml
+/Users/arya/Downloads/Hermes X/docs/api/endpoints.md
+/Users/arya/Downloads/Hermes X/docs/architecture/overview.md
+/Users/arya/Downloads/Hermes X/docs/deployment/guide.md
+/Users/arya/Downloads/Hermes X/docs/development/getting-started.md
+/Users/arya/Downloads/Hermes X/docs/development/standards.md
+/Users/arya/Downloads/Hermes X/frontend/index.html

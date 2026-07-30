@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hermes-x
+  labels:
+    app.kubernetes.io/name: hermes-x
+    app.kubernetes.io/part-of: trading-platform

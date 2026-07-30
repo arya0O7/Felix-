@@ -1,0 +1,25 @@
+{
+  "nodes": [
+    {"id":"market-data","type":"text","x":-400,"y":-200,"width":200,"height":100,"text":"[[Market Data]]"},
+    {"id":"market-structure","type":"text","x":-200,"y":-200,"width":200,"height":100,"text":"[[Market Structure]]"},
+    {"id":"smart-money","type":"text","x":0,"y":-200,"width":200,"height":100,"text":"[[Smart Money]]"},
+    {"id":"market-context","type":"text","x":200,"y":-200,"width":200,"height":100,"text":"[[Market Context]]"},
+    {"id":"evidence","type":"text","x":-100,"y":0,"width":200,"height":100,"text":"[[Evidence]]"},
+    {"id":"scenarios","type":"text","x":100,"y":0,"width":200,"height":100,"text":"[[Scenarios]]"},
+    {"id":"decision","type":"text","x":0,"y":200,"width":200,"height":100,"text":"[[Decision]]"},
+    {"id":"risk","type":"text","x":200,"y":100,"width":200,"height":100,"text":"[[Risk Committee]]"},
+    {"id":"event-bus","type":"text","x":-400,"y":0,"width":200,"height":100,"text":"[[Event Bus]]"}
+  ],
+  "edges": [
+    {"id":"e1","fromNode":"market-data","fromSide":"right","toNode":"market-structure","toSide":"left"},
+    {"id":"e2","fromNode":"market-structure","fromSide":"right","toNode":"smart-money","toSide":"left"},
+    {"id":"e3","fromNode":"smart-money","fromSide":"right","toNode":"market-context","toSide":"left"},
+    {"id":"e4","fromNode":"market-data","fromSide":"bottom","toNode":"evidence","toSide":"top"},
+    {"id":"e5","fromNode":"market-structure","fromSide":"bottom","toNode":"evidence","toSide":"top"},
+    {"id":"e6","fromNode":"smart-money","fromSide":"bottom","toNode":"evidence","toSide":"top"},
+    {"id":"e7","fromNode":"market-context","fromSide":"bottom","toNode":"evidence","toSide":"top"},
+    {"id":"e8","fromNode":"evidence","fromSide":"bottom","toNode":"scenarios","toSide":"top"},
+    {"id":"e9","fromNode":"scenarios","fromSide":"bottom","toNode":"decision","toSide":"top"},
+    {"id":"e10","fromNode":"risk","fromSide":"left","toNode":"decision","toSide":"right"}
+  ]
+}

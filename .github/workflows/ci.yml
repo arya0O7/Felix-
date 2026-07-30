@@ -1,0 +1,95 @@
+name: Hermes X CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "20"
+
+jobs:
+  # --- Quality Gates ---
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        run: |
+          cd backend && pip install -r requirements.txt
+      - name: Ruff lint
+        run: cd backend && ruff check .
+      - name: Ruff format check
+        run: cd backend && ruff format --check .
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        run: cd backend && pip install -r requirements.txt
+      - name: MyPy
+        run: cd backend && mypy app/ --ignore-missing-imports
+
+  frontend-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install & Lint
+        run: |
+          cd frontend && npm ci && npm run lint
+
+  # --- Tests ---
+  backend-tests:
+    runs-on: ubuntu-latest
+    needs: [lint, typecheck]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        run: cd backend && pip install -r requirements.txt
+      - name: Run tests
+        run: cd backend && python -m pytest tests/ -v --tb=short
+      - name: Check coverage
+        run: cd backend && python -m pytest tests/ --cov=app --cov-report=term-missing
+
+  # --- Security Scanning ---
+  security:
+    runs-on: ubuntu-latest
+    needs: [lint]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install dependencies
+        run: cd backend && pip install safety bandit
+      - name: Dependency scan
+        run: cd backend && pip-audit || true
+      - name: SAST scan
+        run: cd backend && bandit -r app/ -ll || true
+
+  # --- Build & Deploy ---
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: [backend-tests, frontend-lint]
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend image
+        run: docker build -f Dockerfile.backend -t hermes-x/backend:${{ github.sha }} .
+      - name: Build frontend image
+        run: docker build -f Dockerfile.frontend -t hermes-x/frontend:${{ github.sha }} .

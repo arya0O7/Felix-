@@ -1,0 +1,112 @@
+/* ============================================================
+   J.A.R.V.I.S. HUD Theme — Hermes X
+   Holographic interface with cyan/orange glow aesthetic
+   ============================================================ */
+
+:root {
+  --jarvis-bg: #0a0a1a;
+  --jarvis-bg-panel: rgba(0, 20, 40, 0.6);
+  --jarvis-cyan: #00d4ff;
+  --jarvis-orange: #ff6600;
+  --jarvis-green: #00ff88;
+  --jarvis-red: #ff0044;
+  --jarvis-yellow: #ffcc00;
+  --jarvis-text: #e0e8f0;
+  --jarvis-text-dim: #4a5a7a;
+  --jarvis-border: rgba(0, 212, 255, 0.2);
+  --jarvis-glow-cyan: 0 0 10px rgba(0, 212, 255, 0.5), 0 0 40px rgba(0, 212, 255, 0.1);
+  --jarvis-glow-orange: 0 0 10px rgba(255, 102, 0, 0.5), 0 0 40px rgba(255, 102, 0, 0.1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Share Tech Mono', 'Courier New', monospace;
+  background: var(--jarvis-bg);
+  color: var(--jarvis-text);
+}
+
+/* ---- Animations ---- */
+
+@keyframes scanline {
+  0% { transform: translateY(-100vh); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes radar-sweep {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 5px var(--jarvis-cyan); opacity: 0.6; }
+  50% { box-shadow: 0 0 20px var(--jarvis-cyan), 0 0 60px rgba(0, 212, 255, 0.2); opacity: 1; }
+}
+
+@keyframes pulse-glow-orange {
+  0%, 100% { box-shadow: 0 0 5px var(--jarvis-orange); opacity: 0.6; }
+  50% { box-shadow: 0 0 20px var(--jarvis-orange), 0 0 60px rgba(255, 102, 0, 0.2); opacity: 1; }
+}
+
+@keyframes typewriter {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes float-up {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.3; }
+  94% { opacity: 0.8; }
+  96% { opacity: 0.2; }
+  97% { opacity: 0.9; }
+}
+
+/* ---- Utility Classes ---- */
+
+.jarvis-panel {
+  background: var(--jarvis-bg-panel);
+  border: 1px solid var(--jarvis-border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  position: relative;
+}
+
+.jarvis-text { font-family: 'Share Tech Mono', monospace; }
+.jarvis-heading { font-family: 'Orbitron', sans-serif; }
+
+.jarvis-glow-cyan {
+  text-shadow: 0 0 10px var(--jarvis-cyan), 0 0 30px rgba(0, 212, 255, 0.3);
+}
+
+.jarvis-glow-orange {
+  text-shadow: 0 0 10px var(--jarvis-orange), 0 0 30px rgba(255, 102, 0, 0.3);
+}
+
+.jarvis-border-cyan { border-color: var(--jarvis-cyan); }
+.jarvis-border-orange { border-color: var(--jarvis-orange); }
+.jarvis-color-cyan { color: var(--jarvis-cyan); }
+.jarvis-color-orange { color: var(--jarvis-orange); }
+.jarvis-color-green { color: var(--jarvis-green); }
+.jarvis-color-red { color: var(--jarvis-red); }
+.jarvis-color-dim { color: var(--jarvis-text-dim); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--jarvis-cyan); border-radius: 2px; }

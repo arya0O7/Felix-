@@ -1,0 +1,1 @@
+"""Smart money tests package."""
