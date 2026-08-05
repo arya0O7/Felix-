@@ -159,6 +159,7 @@ class WorkflowEngine:
         """Execute a complete workflow: check conditions → run actions → record results."""
         from sqlalchemy import select
         from app.workflows.models import WorkflowDefinition as WfModel
+        import asyncio
 
         session = self._sf()
         try:
@@ -176,6 +177,7 @@ class WorkflowEngine:
                 id=run_id, workflow_id=wf.id, workflow_name=wf.name,
                 trigger_type=trigger_type, trigger_event=trigger_event,
                 status="running",
+                cancellable=True,  # Mark as cancellable
             )
             session.add(run)
             await session.flush()
@@ -198,10 +200,22 @@ class WorkflowEngine:
                 await session.flush()
                 return run
 
-            # Execute actions
-            results = await self.execute_actions(wf.actions or [], ctx)
-            run.action_results = results
-            run.status = "completed"
+            # Execute actions with cancellation support
+            try:
+                results = await asyncio.wait_for(
+                    self.execute_actions(wf.actions or [], ctx),
+                    timeout=wf.timeout_seconds if hasattr(wf, 'timeout_seconds') and wf.timeout_seconds else 300
+                )
+                run.action_results = results
+                run.status = "completed"
+            except asyncio.TimeoutError:
+                run.status = "cancelled"
+                run.error_message = "Workflow execution timed out"
+            except asyncio.CancelledError:
+                run.status = "cancelled"
+                run.error_message = "Workflow execution was cancelled by user"
+                raise
+            
             run.completed_at = datetime.now(timezone.utc)
             run.duration_ms = (datetime.now(timezone.utc) - t0).total_seconds() * 1000
 
@@ -209,7 +223,116 @@ class WorkflowEngine:
             return run
         except Exception as e:
             logger.error("Workflow run failed: %s", e)
-            raise
+            if not str(e) == "Workflow execution was cancelled by user":
+                raise
+        finally:
+            await session.close()
+
+    async def cancel_workflow_run(self, run_id: str) -> bool:
+        """Cancel a running workflow execution."""
+        from sqlalchemy import select, update
+        from app.workflows.models import WorkflowRun as RunModel
+
+        session = self._sf()
+        try:
+            # Find the running workflow
+            stmt = select(RunModel).where(RunModel.id == run_id)
+            res = await session.execute(stmt)
+            run = res.scalar_one_or_none()
+            
+            if not run:
+                return False
+            
+            if run.status not in ["running", "pending_approval"]:
+                return False  # Can only cancel running workflows
+            
+            # Mark as cancelled
+            update_stmt = (
+                update(RunModel)
+                .where(RunModel.id == run_id)
+                .values(
+                    status="cancelled",
+                    error_message="Cancelled by user request",
+                    completed_at=datetime.now(timezone.utc)
+                )
+            )
+            await session.execute(update_stmt)
+            await session.commit()
+            
+            logger.info("Workflow run %s cancelled", run_id)
+            return True
+        except Exception as e:
+            logger.error("Failed to cancel workflow: %s", e)
+            return False
+        finally:
+            await session.close()
+
+    async def approve_workflow_run(self, run_id: str, approver_id: str) -> bool:
+        """Approve a pending workflow and resume execution."""
+        from sqlalchemy import select, update
+        
+        session = self._sf()
+        try:
+            stmt = select(WorkflowRun).where(WorkflowRun.id == run_id)
+            res = await session.execute(stmt)
+            run = res.scalar_one_or_none()
+            
+            if not run or run.status != "pending_approval":
+                return False
+            
+            # Update status and resume (simplified - in production would queue for execution)
+            update_stmt = (
+                update(WorkflowRun)
+                .where(WorkflowRun.id == run_id)
+                .values(
+                    status="approved",
+                    approved_by=approver_id,
+                    approved_at=datetime.now(timezone.utc)
+                )
+            )
+            await session.execute(update_stmt)
+            await session.commit()
+            
+            logger.info("Workflow run %s approved by %s", run_id, approver_id)
+            return True
+        except Exception as e:
+            logger.error("Failed to approve workflow: %s", e)
+            return False
+        finally:
+            await session.close()
+
+    async def reject_workflow_run(self, run_id: str, reason: str, rejector_id: str) -> bool:
+        """Reject a pending workflow."""
+        from sqlalchemy import select, update
+        
+        session = self._sf()
+        try:
+            stmt = select(WorkflowRun).where(WorkflowRun.id == run_id)
+            res = await session.execute(stmt)
+            run = res.scalar_one_or_none()
+            
+            if not run or run.status != "pending_approval":
+                return False
+            
+            update_stmt = (
+                update(WorkflowRun)
+                .where(WorkflowRun.id == run_id)
+                .values(
+                    status="rejected",
+                    error_message=f"Rejected: {reason}",
+                    rejected_by=rejector_id,
+                    rejected_at=datetime.now(timezone.utc),
+                    completed_at=datetime.now(timezone.utc)
+                )
+            )
+            await session.execute(update_stmt)
+            await session.commit()
+            
+            logger.info("Workflow run %s rejected by %s: %s", run_id, rejector_id, reason)
+            return True
+        except Exception as e:
+            logger.error("Failed to reject workflow: %s", e)
+            return False
         finally:
             await session.close()
 

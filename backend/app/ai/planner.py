@@ -7,13 +7,11 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from itertools import count
 from typing import Any
 
 from app.ai.tools import ToolRegistry, get_tool_registry
 
 logger = logging.getLogger(__name__)
-_step_sequence = count(1)
 
 
 @dataclass
@@ -26,7 +24,9 @@ class PlanStep:
 
     def __post_init__(self) -> None:
         if not self.step_id:
-            self.step_id = f"step-{next(_step_sequence)}"
+            # Use UUID for unique step identity instead of global counter
+            import uuid
+            self.step_id = f"step-{uuid.uuid4().hex[:8]}"
 
 
 class ExecutionPlan:
