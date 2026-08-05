@@ -105,48 +105,59 @@ class GraphRetrieverSource(BaseRetrieverSource):
 
 
 class TradeRetrieverSource(BaseRetrieverSource):
-    """Retrieves from decision and execution history."""
+    """Retrieves from decision and execution history.
+    
+    Note: This is a placeholder implementation. Integrate with actual
+    trade database/session factory for production use.
+    """
     name = "trades"
 
     def __init__(self, session_factory: Any = None) -> None:
         self._sf = session_factory
 
     async def search(self, query: str, top_k: int = 5) -> list[RetrievalResult]:
-        return [
-            RetrievalResult(
-                source="trades",
-                content=f"Trade record matching: {query}",
-                metadata={"type": "trade_search"},
-                relevance_score=0.5,
+        # Placeholder - implement actual database query when session_factory is available
+        if not self._sf:
+            logger.warning(
+                "TradeRetrieverSource: session_factory not configured. "
+                "Returning empty results. Implement database integration for production."
             )
-        ]
+            return []
+        
+        # TODO: Implement actual trade database query using self._sf
+        # Example: Query trades table for matching symbols, dates, or strategies
+        return []
 
 
 class ResearchRetrieverSource(BaseRetrieverSource):
-    """Retrieves from research experiments and observations."""
+    """Retrieves from research experiments and observations.
+    
+    Note: This is a placeholder implementation. Integrate with actual
+    research storage for production use.
+    """
     name = "research"
 
     async def search(self, query: str, top_k: int = 5) -> list[RetrievalResult]:
-        return [
-            RetrievalResult(
-                source="research",
-                content=f"Research finding matching: {query}",
-                metadata={"type": "research_search"},
-                relevance_score=0.5,
-            )
-        ]
+        # Placeholder - implement actual research storage query
+        logger.warning(
+            "ResearchRetrieverSource: Not yet implemented. "
+            "Returning empty results. Implement research storage integration for production."
+        )
+        return []
 
 
 class AuditRetrieverSource(BaseRetrieverSource):
-    """Retrieves from audit trail."""
+    """Retrieves from audit trail.
+    
+    Note: This is a placeholder implementation. Integrate with actual
+    audit log storage for production use.
+    """
     name = "audit"
 
     async def search(self, query: str, top_k: int = 5) -> list[RetrievalResult]:
-        return [
-            RetrievalResult(
-                source="audit",
-                content=f"Audit record matching: {query}",
-                metadata={"type": "audit_search"},
-                relevance_score=0.5,
-            )
-        ]
+        # Placeholder - implement actual audit log query
+        logger.warning(
+            "AuditRetrieverSource: Not yet implemented. "
+            "Returning empty results. Implement audit log integration for production."
+        )
+        return []

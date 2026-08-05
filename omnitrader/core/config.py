@@ -115,7 +115,7 @@ class OmniTraderConfig:
     llm_provider: str = "openai"            # openai | anthropic | google | ollama
     llm_model: str = "auto/best-coding"      # Omni Ai model
     llm_fast_model: str = "auto/best-coding"
-    openai_api_key: str = "sk-cf673c9096fa0cce-c2d85e-3ac60716"
+    openai_api_key: str = ""  # Set via OPENAI_API_KEY environment variable
     openai_base_url: str = "http://localhost:20128/v1"
     anthropic_api_key: str = ""
     google_api_key: str = ""
