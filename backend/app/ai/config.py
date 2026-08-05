@@ -27,7 +27,7 @@ DEFAULT_AI_CONFIG: dict[str, Any] = {
     "providers": {
         "openai": {
             "display_name": "Hermes X Ai",
-            "api_key": os.environ.get("HERMES_AI_API_KEY", "sk-cf673c9096fa0cce-c2d85e-3ac60716"),
+            "api_key_env": "HERMES_AI_API_KEY",  # Must be set in environment
             "base_url": os.environ.get("HERMES_AI_BASE_URL", "http://localhost:20128/v1"),
             "model_id": "auto/best-fast",
         },

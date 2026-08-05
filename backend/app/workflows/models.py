@@ -53,7 +53,12 @@ class WorkflowRun(Base):
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
     conditions_result: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     action_results: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
-    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    cancellable: Mapped[bool] = mapped_column(Boolean, default=False)
+    approved_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    rejected_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    rejected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     started_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )

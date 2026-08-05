@@ -349,7 +349,12 @@ def get_gateway() -> LLMGateway:
     if _gateway is None:
         _gateway = LLMGateway()
         # Register Hermes X Ai (OpenAI compatible) endpoint
-        api_key = os.environ.get("OPENAI_API_KEY", "sk-cf673c9096fa0cce-c2d85e-3ac60716")
+        api_key = os.environ.get("OPENAI_API_KEY")
+        if not api_key:
+            raise ValueError(
+                "OPENAI_API_KEY environment variable is required. "
+                "Please set it before running the application."
+            )
         base_url = os.environ.get("OPENAI_BASE_URL", "http://localhost:20128/v1")
         openai_provider = OpenAIProvider(api_key=api_key, base_url=base_url)
         _gateway.register_provider(openai_provider)

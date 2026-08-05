@@ -87,6 +87,15 @@ class Settings(BaseSettings):
     # --- Logging ---
     log_level: str = "INFO"
 
+    # --- Audit Settings ---
+    audit_log_file: str = "audit.log"
+    audit_signing_key: str | None = None
+
+    # --- Rate Limiting ---
+    rate_limit_default: int = 100  # requests per minute
+    rate_limit_authenticated: int = 500
+    rate_limit_admin: int = 1000
+
     def validate_security(self) -> None:
         """Reject missing or unsafe credentials before the app starts."""
         missing = [
@@ -111,6 +120,12 @@ class Settings(BaseSettings):
             raise ValueError("HERMES_JWT_SECRET must be a strong secret of at least 32 characters")
         if self.postgres_password.lower() in weak_values:
             raise ValueError("HERMES_POSTGRES_PASSWORD must not use a default value")
+        
+        # Initialize audit logger with signing key if provided
+        if self.audit_signing_key:
+            from backend.app.core.audit import get_audit_logger
+            audit_logger = get_audit_logger()
+            audit_logger.set_signing_key(self.audit_signing_key)
 
     @model_validator(mode="after")
     def validate_production_settings(self) -> "Settings":

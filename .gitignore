@@ -1,15 +1,31 @@
-# Hermes X .gitignore
-
-# --- Environment ---
-.env
-.env.local
-.env.production
-
-# --- Python ---
+```
+# Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.hypothesis/
+
+# Distribution / packaging
 .Python
 build/
 develop-eggs/
@@ -26,41 +42,22 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-.venv/
-venv/
-ENV/
 
-# --- Testing ---
-.coverage
-htmlcov/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# --- Node ---
-node_modules/
-frontend/dist/
-frontend/.vite/
-
-# --- Docker ---
-docker-compose.override.yml
-
-# --- IDE ---
+# IDE
 .vscode/
 .idea/
 *.swp
 *.swo
-*~
-.DS_Store
-Thumbs.db
 
-# --- Database ---
-*.db
-*.sqlite3
+# Environment
+.env
+.env.local
+*.env.*
 
-# --- Logs ---
+# Logs
 *.log
-logs/
 
-# --- Alembic ---
-alembic/versions/*.pyc
+# Coverage
+coverage/
+htmlcov/
+```

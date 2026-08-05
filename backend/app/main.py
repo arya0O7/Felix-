@@ -40,6 +40,7 @@ from app.middleware.correlation import (
     ExceptionHandlingMiddleware,
     TimingMiddleware,
 )
+from app.core.ratelimit import RateLimitMiddleware
 
 
 import logging
@@ -376,6 +377,7 @@ def create_app() -> FastAPI:
     application.add_middleware(ExceptionHandlingMiddleware)
     application.add_middleware(TimingMiddleware)
     application.add_middleware(CorrelationIdMiddleware)
+    application.add_middleware(RateLimitMiddleware)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
