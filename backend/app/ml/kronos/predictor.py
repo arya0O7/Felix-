@@ -4,20 +4,39 @@ Executes native Kronos Transformer rollouts and inverse normalization for financ
 Supports pandas DataFrame single & batch prediction interfaces.
 """
 
+from __future__ import annotations
+
 import json
 import logging
 import math
 import random
+from contextlib import nullcontext
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-import pandas as pd
-import torch
-from huggingface_hub import hf_hub_download
-from safetensors.torch import load_file
+try:
+    import pandas as pd
+except ModuleNotFoundError:  # pragma: no cover - exercised in dependency-light environments
+    pd = None
 
-from app.ml.kronos.nn_model import KronosModelNN
-from app.ml.kronos.nn_tokenizer import KronosTokenizerNN
+try:
+    import torch
+except ModuleNotFoundError:  # pragma: no cover - exercised in dependency-light environments
+    torch = None
+
+try:
+    from huggingface_hub import hf_hub_download
+    from safetensors.torch import load_file
+except ModuleNotFoundError:  # pragma: no cover - exercised in dependency-light environments
+    hf_hub_download = None
+    load_file = None
+
+try:
+    from app.ml.kronos.nn_model import KronosModelNN
+    from app.ml.kronos.nn_tokenizer import KronosTokenizerNN
+except ModuleNotFoundError:  # pragma: no cover - exercised in dependency-light environments
+    KronosModelNN = Any
+    KronosTokenizerNN = Any
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +56,11 @@ class KronosPredictor:
         self.model_name = model_name
         self.tokenizer_name = tokenizer_name
         self.max_context = max_context
-        self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
+        self.device = (
+            torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
+            if torch is not None
+            else device or "cpu"
+        )
 
         self.tokenizer_nn = tokenizer
         self.model_nn = model
@@ -55,12 +78,24 @@ class KronosPredictor:
         tokenizer_name: str = "NeoQuasar/Kronos-Tokenizer-base",
         max_context: int = 512,
         device: str | None = None,
-    ) -> "KronosPredictor":
+    ) -> KronosPredictor:
         """Instantiate pre-trained KronosPredictor directly from Hugging Face Hub."""
         return cls(model_name=model_name, tokenizer_name=tokenizer_name, max_context=max_context, device=device)
 
     def _load_pretrained_weights(self) -> None:
         """Download & load pre-trained Hugging Face safetensors weights."""
+        if (
+            torch is None
+            or hf_hub_download is None
+            or load_file is None
+            or KronosModelNN is Any
+            or KronosTokenizerNN is Any
+        ):
+            logger.info(
+                "Kronos optional dependencies unavailable; using stochastic fallback forecast mode."
+            )
+            self.is_weights_loaded = False
+            return
         try:
             tok_cfg_path = hf_hub_download(self.tokenizer_name, "config.json")
             with open(tok_cfg_path) as f:
@@ -101,6 +136,8 @@ class KronosPredictor:
         sample_count: int = 1,
     ) -> pd.DataFrame:
         """Generate forecasts for a pandas DataFrame as per official Kronos API."""
+        if pd is None:
+            raise RuntimeError("pandas is required for DataFrame-based Kronos prediction.")
         if df.empty or len(df) == 0:
             raise ValueError("Input DataFrame df cannot be empty.")
 
@@ -180,7 +217,7 @@ class KronosPredictor:
         **kwargs: Any,
     ) -> Any:
         """Unified prediction handler supporting dictionary inputs and pandas DataFrame API."""
-        if isinstance(symbol, pd.DataFrame):
+        if pd is not None and isinstance(symbol, pd.DataFrame):
             return self.predict_dataframe(
                 df=symbol,
                 x_timestamp=timeframe if isinstance(timeframe, pd.Series) else pd.Series(),
@@ -236,12 +273,18 @@ class KronosPredictor:
 
         dec = 4 if last_close < 10 else 2
         rng = random.Random(sum(ord(ch) for ch in symbol_str) + horizon)
+        context_manager = torch.no_grad() if torch is not None else nullcontext()
 
-        with torch.no_grad():
+        with context_manager:
             for step in range(1, horizon + 1):
                 curr_ts += timedelta(seconds=tf_seconds)
 
-                if self.is_weights_loaded and self.model_nn is not None and self.tokenizer_nn is not None:
+                if (
+                    torch is not None
+                    and self.is_weights_loaded
+                    and self.model_nn is not None
+                    and self.tokenizer_nn is not None
+                ):
                     dummy_x = torch.zeros((1, min(len(candle_list), 64), 6), device=self.device)
                     s1, s2 = self.tokenizer_nn.encode(dummy_x)
                     logits_s1, _logits_s2 = self.model_nn(s1, s2)

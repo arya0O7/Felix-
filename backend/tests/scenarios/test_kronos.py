@@ -57,3 +57,25 @@ class TestKronosScenarioGenerator:
         assert "Kronos" in sc.title
         assert sc.symbol == "XAUUSD"
         assert "kronos" in sc.supporting_evidence[0].lower()
+
+
+class TestKronosOptionalDependencies:
+    """Validate that Kronos stays usable when optional ML deps are missing."""
+
+    def test_predict_works_without_torch_stack(self, monkeypatch) -> None:
+        import app.ml.kronos.predictor as predictor_module
+
+        monkeypatch.setattr(predictor_module, "torch", None)
+        monkeypatch.setattr(predictor_module, "hf_hub_download", None)
+        monkeypatch.setattr(predictor_module, "load_file", None)
+
+        predictor = predictor_module.KronosPredictor(model_name="NeoQuasar/Kronos-small")
+        candles = [
+            {"open": 2380.0, "high": 2390.0, "low": 2375.0, "close": 2388.0, "volume": 1250},
+            {"open": 2388.0, "high": 2395.0, "low": 2385.0, "close": 2392.0, "volume": 1400},
+        ]
+
+        res = predictor.predict("XAUUSD", "M15", candles, horizon=6)
+        assert res["symbol"] == "XAUUSD"
+        assert res["forecast_horizon"] == 6
+        assert len(res["predicted_candles"]) == 6
