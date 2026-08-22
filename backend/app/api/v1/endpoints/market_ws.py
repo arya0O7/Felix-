@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
@@ -30,14 +30,14 @@ async def market_stream(websocket: WebSocket, symbol: str) -> None:
                     data = tick.model_dump() if hasattr(tick, "model_dump") else {
                         "symbol": symbol, "bid": tick.bid, "ask": tick.ask,
                         "last": tick.last, "volume": tick.volume,
-                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                        "timestamp": datetime.now(UTC).isoformat(),
                     }
                     await websocket.send_text(json.dumps(data))
             except Exception as e:
                 logger.debug("Tick fetch error: %s", e)
                 await websocket.send_text(json.dumps({
                     "symbol": symbol, "error": "tick unavailable",
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "timestamp": datetime.now(UTC).isoformat(),
                 }))
             await asyncio.sleep(0.5)  # 500ms tick rate
     except WebSocketDisconnect:

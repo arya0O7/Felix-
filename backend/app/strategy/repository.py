@@ -14,7 +14,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import clock
 from app.models.strategy import StrategyLifecycleEventModel, StrategyModel
-from app.shared.contracts.strategy import PositionSizingConfig, StrategyItem, StrategyScoreBreakdown
+from app.shared.contracts.strategy import (
+    PositionSizingConfig,
+    StrategyItem,
+    StrategyScoreBreakdown,
+)
 
 logger = logging.getLogger(__name__)
 

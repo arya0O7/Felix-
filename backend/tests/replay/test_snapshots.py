@@ -1,6 +1,7 @@
 """Tests for SnapshotSystem."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 import pytest
 
 from app.replay.snapshots import SnapshotSystem
@@ -9,7 +10,7 @@ from app.replay.snapshots import SnapshotSystem
 @pytest.mark.asyncio
 async def test_snapshot_create_and_retrieve():
     snapshots = SnapshotSystem()
-    ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+    ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
     state = {
         "structure": {"trend": "Bullish"},

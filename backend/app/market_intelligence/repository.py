@@ -3,14 +3,12 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
-from uuid import uuid4
+from datetime import UTC, datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.market_intelligence import (
-    BondYieldModel,
     CotReportModel,
     EconomicEventModel,
     IntelligenceSourceModel,
@@ -33,7 +31,7 @@ class MarketIntelligenceRepository:
         stmt = select(IntelligenceSourceModel).where(IntelligenceSourceModel.id == source_id)
         res = await self.session.execute(stmt)
         existing = res.scalar_one_or_none()
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         if existing:
             existing.name = name
             existing.source_type = source_type
@@ -65,13 +63,13 @@ class MarketIntelligenceRepository:
         m = res.scalar_one_or_none()
         if m:
             m.health_status = health
-            m.last_fetch_at = datetime.now(timezone.utc)
+            m.last_fetch_at = datetime.now(UTC)
             if success:
-                m.last_success_at = datetime.now(timezone.utc)
+                m.last_success_at = datetime.now(UTC)
                 m.error_count = 0
             else:
                 m.error_count = (m.error_count or 0) + 1
-            m.updated_at = datetime.now(timezone.utc)
+            m.updated_at = datetime.now(UTC)
             await self.session.flush()
 
     # --- Economic Events ---
@@ -85,7 +83,7 @@ class MarketIntelligenceRepository:
         stmt = select(EconomicEventModel).where(EconomicEventModel.id == event_id)
         res = await self.session.execute(stmt)
         existing = res.scalar_one_or_none()
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         if existing:
             existing.actual_value = actual
             existing.forecast_value = forecast
@@ -120,7 +118,7 @@ class MarketIntelligenceRepository:
         return [self._econ_to_dict(m) for m in res.scalars().all()]
 
     async def get_upcoming_high_impact(self, limit: int = 20) -> list[dict]:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         stmt = select(EconomicEventModel).where(
             EconomicEventModel.event_time >= now,
             EconomicEventModel.is_high_impact.is_(True),
@@ -201,7 +199,7 @@ class MarketIntelligenceRepository:
         self.session.add(IntelligenceValidationLogModel(
             source_id=source_id, record_id=record_id, record_type=record_type,
             status=status, errors=errors or [], warnings=warnings or [],
-            validated_at=datetime.now(timezone.utc),
+            validated_at=datetime.now(UTC),
         ))
         await self.session.flush()
 

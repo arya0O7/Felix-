@@ -6,15 +6,14 @@ probability updates, invalidations, and confirmations.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import logging
+from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-logger = logging.getLogger(__name__)
-
-
 from app.core import clock
+
+logger = logging.getLogger(__name__)
 
 
 class ScenarioTimelineEntry(BaseModel):

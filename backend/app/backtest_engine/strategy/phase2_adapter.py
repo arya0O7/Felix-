@@ -1,12 +1,11 @@
 """Phase 2 Adapter Strategy binding directly to Market Structure & Evidence outputs."""
 
-from typing import Any
-from app.shared.contracts.structure import StructureAnalysis
-from app.shared.contracts.smart_money import SmartMoneyResponse
-from app.shared.contracts.evidence import CompositeEvidenceSnapshot
-from app.shared.contracts.decision import DecisionItem
-from app.backtest_engine.events import SignalEvent
 from app.backtest_engine.clock import ReadOnlyClock
+from app.backtest_engine.events import SignalEvent
+from app.shared.contracts.decision import DecisionItem
+from app.shared.contracts.evidence import CompositeEvidenceSnapshot
+from app.shared.contracts.smart_money import SmartMoneyResponse
+from app.shared.contracts.structure import StructureAnalysis
 
 
 class Phase2ConfluenceStrategy:

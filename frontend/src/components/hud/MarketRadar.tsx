@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useHermesStore } from "../../store/hermesStore";
+import { authFetch } from "../../lib/http";
 
 interface SymbolData {
   name: string;
@@ -55,7 +56,7 @@ export default function MarketRadar() {
       const results: Record<string, { price: number; change: number; source: string }> = {};
       for (const sym of SYMBOLS) {
         try {
-          const res = await fetch(`/api/v1/market-realtime/quote/${sym.name}`);
+          const res = await authFetch(`/api/v1/market-realtime/quote/${sym.name}`);
           if (res.ok) {
             const data = await res.json();
             if (data && data.last) {

@@ -14,7 +14,6 @@ class TradeTool(BaseTool):
                  "buy", "sell", "position", "ticket", "pnl", "profit"]
 
     async def execute(self, query: str, context: dict[str, Any] | None = None) -> dict[str, Any]:
-        ctx = context or {}
         sources = []
 
         # Search decisions

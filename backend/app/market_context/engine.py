@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.market_context.composite import CompositeContextScoreCalculator
 from app.market_context.efficiency import ContextEfficiencyAnalyzer

@@ -6,11 +6,14 @@ approval determination, twin report generation, and domain event publishing.
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import uuid
 from typing import Any
 
+from app.core.tasks import spawn_background_task
+from app.digital_twin.failure_analyzer import FailureAnalyzer
+from app.digital_twin.manager import SimulationManager
+from app.digital_twin.metrics import TwinMetricsCalculator
 from app.events.bus import Event, EventBus
 from app.shared.contracts.digital_twin import (
     DigitalTwinApproval,
@@ -19,9 +22,6 @@ from app.shared.contracts.digital_twin import (
 )
 from app.shared.contracts.events import DomainEventType
 from app.shared.contracts.strategy import StrategyItem
-from app.digital_twin.failure_analyzer import FailureAnalyzer
-from app.digital_twin.manager import SimulationManager
-from app.digital_twin.metrics import TwinMetricsCalculator
 
 logger = logging.getLogger(__name__)
 
@@ -134,8 +134,4 @@ class DigitalTwinEngine:
             },
         )
 
-        try:
-            loop = asyncio.get_running_loop()
-            loop.create_task(self.event_bus.publish(event))
-        except RuntimeError:
-            pass
+        spawn_background_task(self.event_bus.publish(event))

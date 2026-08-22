@@ -1,9 +1,12 @@
 """Tests for TwinMetricsCalculator."""
 
-import pytest
 
-from app.shared.contracts.strategy import PositionSizingConfig, StrategyItem, StrategyType
 from app.digital_twin.metrics import TwinMetricsCalculator
+from app.shared.contracts.strategy import (
+    PositionSizingConfig,
+    StrategyItem,
+    StrategyType,
+)
 
 
 def test_twin_metrics_calculator():

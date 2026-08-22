@@ -1,16 +1,15 @@
 """Adversarial Test Suite for Anti-Look-Ahead Guards and Time Poisoning Protection."""
 
-from datetime import datetime, timedelta, timezone
-import pytest
-from app.shared.contracts.candle import Candle
-from app.backtest_engine.clock import SimulationClock, LookAheadViolationError
+from datetime import UTC, datetime, timedelta
+
+from app.backtest_engine.clock import SimulationClock
 from app.backtest_engine.data.provider import HistoricalDataProvider, PointInTimeQuery
-from app.backtest_engine.events import MarketEvent
+from app.shared.contracts.candle import Candle
 
 
 def test_adversarial_poisoned_future_candle():
     """Inject poisoned future candle and assert HistoricalDataProvider filters it out or raises LookAheadViolationError."""
-    t0 = datetime(2026, 7, 1, 12, 0, tzinfo=timezone.utc)
+    t0 = datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
     clock = SimulationClock(t0)
 
     candle_past = Candle(
@@ -37,12 +36,12 @@ def test_adversarial_poisoned_future_candle():
 
 def test_adversarial_clock_mutation_attempt():
     """Verify strategy cannot call advance_to on clock when given ReadOnlyClock protocol."""
-    t0 = datetime(2026, 7, 1, 12, 0, tzinfo=timezone.utc)
+    t0 = datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
     clock = SimulationClock(t0)
 
     # Strategy receives ReadOnlyClock protocol view
     def malicious_strategy_logic(read_only_clock):
         # Attribute check — advance_to should not be part of ReadOnlyClock duck-typing or should fail
-        assert not hasattr(read_only_clock, "advance_to") or callable(getattr(read_only_clock, "advance_to"))
+        assert not hasattr(read_only_clock, "advance_to") or callable(read_only_clock.advance_to)
 
     malicious_strategy_logic(clock)

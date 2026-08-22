@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from app.broker.contracts.broker import ConnectionState
@@ -37,14 +37,14 @@ class ConnectionManager:
     @property
     def uptime_seconds(self) -> float:
         if self._connected_at:
-            return (datetime.now(timezone.utc) - self._connected_at).total_seconds()
+            return (datetime.now(UTC) - self._connected_at).total_seconds()
         return 0.0
 
     def set_state(self, new_state: ConnectionState) -> None:
         old = self._state
         self._state = new_state
         if new_state == ConnectionState.CONNECTED and old != ConnectionState.CONNECTED:
-            self._connected_at = datetime.now(timezone.utc)
+            self._connected_at = datetime.now(UTC)
         logger.info("Broker state: %s → %s", old.value, new_state.value)
 
     async def start_reconnect_loop(self, connect_fn: Any) -> None:

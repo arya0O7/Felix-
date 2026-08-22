@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.shared.contracts.paper import OrderStatus, OrderType, PaperOrder, PositionSide
 from app.paper.repository import PaperTradingRepository
+from app.shared.contracts.paper import OrderStatus, OrderType, PaperOrder, PositionSide
 
 
 @pytest.mark.asyncio

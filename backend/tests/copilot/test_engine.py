@@ -1,7 +1,8 @@
 """Tests for Copilot Engine — tool routing, conversation, security."""
 
 import pytest
-from app.copilot.contracts import ChatRequest, ChatResponse
+
+from app.copilot.contracts import ChatRequest
 from app.copilot.engine import CopilotEngine
 from app.copilot.tools import ALL_TOOLS
 

@@ -5,7 +5,7 @@ Measures context-level price delivery efficiency, wick-to-body ratios, and gap b
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.shared.contracts.candle import Candle
 from app.shared.contracts.context import ContextEfficiency

@@ -1,9 +1,8 @@
 """Integration tests for AuditEngine."""
 
-import pytest
 
-from app.events.bus import EventBus
 from app.audit.engine import AuditEngine
+from app.events.bus import EventBus
 
 
 def test_audit_engine_create_record():

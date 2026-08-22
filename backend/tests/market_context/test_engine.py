@@ -1,6 +1,6 @@
 """Tests for MarketContextEngine."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.market_context.engine import MarketContextEngine
 from app.shared.contracts.candle import Candle
@@ -22,7 +22,7 @@ def _make_candle(ts: datetime, close: float) -> Candle:
 class TestMarketContextEngine:
     def test_full_analysis(self):
         engine = MarketContextEngine()
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         candles = [
             _make_candle(base + timedelta(minutes=i * 15), 2000.0 + i)
@@ -37,7 +37,7 @@ class TestMarketContextEngine:
 
     def test_add_candle_buffer(self):
         engine = MarketContextEngine()
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         c1 = _make_candle(base, 2000.0)
         c2 = _make_candle(base + timedelta(minutes=15), 2005.0)

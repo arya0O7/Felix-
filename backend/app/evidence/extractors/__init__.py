@@ -6,8 +6,8 @@ from app.evidence.extractors.smart_money_extractor import SmartMoneyEvidenceExtr
 from app.evidence.extractors.structure_extractor import StructureEvidenceExtractor
 
 __all__ = [
-    "StructureEvidenceExtractor",
-    "SmartMoneyEvidenceExtractor",
     "ContextEvidenceExtractor",
     "IndicatorEvidenceExtractor",
+    "SmartMoneyEvidenceExtractor",
+    "StructureEvidenceExtractor",
 ]

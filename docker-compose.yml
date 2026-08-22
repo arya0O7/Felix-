@@ -19,6 +19,7 @@ services:
     environment:
       - HERMES_POSTGRES_HOST=postgres
       - HERMES_REDIS_HOST=redis
+      - HERMES_OMNITRADER_URL=http://omnitrader:8100
     depends_on:
       postgres:
         condition: service_healthy
@@ -28,6 +29,22 @@ services:
       # Mount source code for hot-reload during development
       - ./backend:/app
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - hermes-network
+
+  # --- OmniTrader (separate multi-agent service, optional peer) ---
+  # The backend reaches it via HERMES_OMNITRADER_URL. If this service is down,
+  # the /api/v1/omnitrader/* routes return 503 and the backend is unaffected —
+  # hence no depends_on entry above.
+  omnitrader:
+    build:
+      context: .
+      dockerfile: Dockerfile.omnitrader
+    container_name: hermes-omnitrader
+    ports:
+      - "8100:8100"
+    env_file:
+      - .env
     networks:
       - hermes-network
 
@@ -52,13 +69,19 @@ services:
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_USER: hermes
-      POSTGRES_PASSWORD: hermes_secret
-      POSTGRES_DB: hermes_x
+      # Sourced from the same variables the backend reads, so the two cannot
+      # drift apart. Set them in the .env file next to this compose file.
+      POSTGRES_USER: ${HERMES_POSTGRES_USER:-hermes}
+      POSTGRES_PASSWORD: ${HERMES_POSTGRES_PASSWORD:?set HERMES_POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${HERMES_POSTGRES_DB:-hermes_x}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-EXEC", "pg_isready -U hermes -d hermes_x"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${HERMES_POSTGRES_USER:-hermes} -d ${HERMES_POSTGRES_DB:-hermes_x}",
+        ]
       interval: 5s
       timeout: 5s
       retries: 5

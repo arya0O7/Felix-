@@ -29,7 +29,7 @@ class PositionRiskEvaluator(BaseRiskEvaluator):
         execution: ExecutionState,
         policy: RiskPolicyConfig,
     ) -> CommitteeVote:
-        
+
         if candidate.invalidation_price is None or candidate.target_price is None:
             return CommitteeVote(
                 committee=self.name,
@@ -37,7 +37,7 @@ class PositionRiskEvaluator(BaseRiskEvaluator):
                 score=0.0,
                 reason="Trade candidate is missing invalidation or target price",
             )
-            
+
         # Check reward to risk ratio
         if candidate.risk_reward_ratio is not None and candidate.risk_reward_ratio < policy.min_reward_risk_ratio:
             return CommitteeVote(
@@ -46,12 +46,12 @@ class PositionRiskEvaluator(BaseRiskEvaluator):
                 score=40.0,
                 reason=f"Reward:Risk ratio ({candidate.risk_reward_ratio:.2f}) is below minimum ({policy.min_reward_risk_ratio})",
             )
-            
+
         # In a real system we would calculate exact position size here based on entry and stop loss.
         # For now, we ensure the theoretical risk_pct doesn't exceed policy
         # If they haven't explicitly set position sizing logic in the candidate, we just pass conditionally
         # since the Engine will approve a max risk.
-        
+
         return CommitteeVote(
             committee=self.name,
             vote=CommitteeVoteResult.PASS,

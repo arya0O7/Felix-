@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from app.core import clock
 from app.shared.contracts.paper import PaperPosition, VirtualAccount
@@ -29,10 +28,7 @@ class VirtualAccountManager:
         equity = self.balance + unrealized_pnl
         free_margin = max(0.0, equity - margin_used)
 
-        if margin_used > 0:
-            margin_level = (equity / margin_used) * 100.0
-        else:
-            margin_level = 999.0
+        margin_level = equity / margin_used * 100.0 if margin_used > 0 else 999.0
 
         if equity > self.peak_equity:
             self.peak_equity = equity

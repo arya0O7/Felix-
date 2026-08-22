@@ -1,6 +1,6 @@
 """Tests for ImbalanceAnalyzer."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.shared.contracts.candle import Candle
 from app.smart_money.imbalance import ImbalanceAnalyzer
@@ -29,7 +29,7 @@ def _make_candle(
 class TestImbalanceAnalyzer:
     def test_volume_imbalance(self):
         analyzer = ImbalanceAnalyzer()
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         t1 = base + timedelta(minutes=15)
 
         c1 = _make_candle(

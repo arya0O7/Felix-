@@ -1,9 +1,8 @@
 """Unit tests for PromotionWorkflowManager."""
 
-import pytest
 
-from app.shared.contracts.research import PromotionStage
 from app.research.promotion_workflow import PromotionWorkflowManager
+from app.shared.contracts.research import PromotionStage
 
 
 def test_promotion_workflow():

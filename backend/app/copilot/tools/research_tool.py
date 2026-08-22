@@ -1,7 +1,9 @@
 """Research Intelligence Tool — experiments, strategies, benchmarks."""
 
 from __future__ import annotations
+
 from typing import Any
+
 from app.copilot.tools.base import BaseTool
 
 

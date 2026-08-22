@@ -1,12 +1,10 @@
 """Tests for the Market Data Service orchestrator."""
 
+
 import pytest
-from datetime import datetime, timezone
 
 from app.events.bus import EventBus
-from app.market_data.events import MarketDataEventPublisher
 from app.market_data.providers.mock import MockProvider
-from app.market_data.schemas import CandleQuery
 from app.market_data.service import MarketDataService
 
 

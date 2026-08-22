@@ -1,6 +1,7 @@
 """Tests for Market Intelligence Normalization Engine."""
 
 import pytest
+
 from app.market_intelligence.normalizer import NormalizationEngine
 
 

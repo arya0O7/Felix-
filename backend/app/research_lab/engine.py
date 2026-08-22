@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -22,7 +22,6 @@ class ResearchLabEngine:
                                 hypothesis: str = "", parameters: dict | None = None,
                                 strategy_id: str | None = None,
                                 dataset_id: str | None = None) -> dict:
-        from sqlalchemy import select
         from app.research_lab.models import Experiment
         session = self._sf()
         try:
@@ -41,6 +40,7 @@ class ResearchLabEngine:
     async def list_experiments(self, status: str | None = None,
                                limit: int = 50) -> list[dict]:
         from sqlalchemy import select
+
         from app.research_lab.models import Experiment
         session = self._sf()
         try:
@@ -54,6 +54,7 @@ class ResearchLabEngine:
 
     async def get_experiment(self, exp_id: str) -> dict | None:
         from sqlalchemy import select
+
         from app.research_lab.models import Experiment
         session = self._sf()
         try:
@@ -67,6 +68,7 @@ class ResearchLabEngine:
     async def run_experiment(self, exp_id: str) -> dict:
         """Execute an experiment — generate simulated results."""
         from sqlalchemy import select
+
         from app.research_lab.models import Experiment, ExperimentRun
         session = self._sf()
         try:
@@ -91,11 +93,11 @@ class ResearchLabEngine:
                     "recovery_factor": round(random.uniform(0.5, 3.0), 2),
                 },
                 metrics={"score": random.randint(50, 95)},
-                completed_at=datetime.now(timezone.utc),
+                completed_at=datetime.now(UTC),
             )
             session.add(run)
             exp.status = "completed"
-            exp.updated_at = datetime.now(timezone.utc)
+            exp.updated_at = datetime.now(UTC)
             await session.commit()
             return self._run_to_dict(run)
         finally:
@@ -103,6 +105,7 @@ class ResearchLabEngine:
 
     async def get_runs(self, exp_id: str, limit: int = 20) -> list[dict]:
         from sqlalchemy import select
+
         from app.research_lab.models import ExperimentRun
         session = self._sf()
         try:
@@ -130,7 +133,8 @@ class ResearchLabEngine:
     # --- Analytics ---
 
     async def get_analytics(self) -> dict:
-        from sqlalchemy import select, func
+        from sqlalchemy import func, select
+
         from app.research_lab.models import Experiment
         session = self._sf()
         try:
@@ -158,6 +162,7 @@ class ResearchLabEngine:
 
     async def list_datasets(self, limit: int = 20) -> list[dict]:
         from sqlalchemy import select
+
         from app.research_lab.models import Dataset
         session = self._sf()
         try:

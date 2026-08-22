@@ -1,6 +1,6 @@
 """Tests for Scenario REST API Endpoints."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,8 +12,8 @@ from app.shared.contracts.scenario import ScenarioItem, ScenarioStatus, Scenario
 
 
 @pytest.fixture
-def client():
-    return TestClient(app)
+def client(auth_headers):
+    return TestClient(app, headers=auth_headers)
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ def sample_scenario():
         invalidation_conditions=["Close below low"],
         supporting_evidence=["BOS"],
         risk_level="Medium",
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
     )
 
 

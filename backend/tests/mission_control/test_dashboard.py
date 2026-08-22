@@ -1,6 +1,5 @@
 """Unit tests for DashboardManager."""
 
-import pytest
 
 from app.mission_control.dashboard import DashboardManager
 

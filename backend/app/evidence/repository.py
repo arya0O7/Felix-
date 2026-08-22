@@ -111,6 +111,7 @@ class EvidenceRepository:
             stmt = (
                 select(EvidenceItemModel)
                 .where(
+                    EvidenceItemModel.symbol == symbol,
                     EvidenceItemModel.timeframe == timeframe,
                     EvidenceItemModel.active.is_(True),
                 )
@@ -127,10 +128,10 @@ class EvidenceRepository:
                     strength=r.strength,
                     confidence=r.confidence,
                     weight=r.weight,
+                    reason=r.reason,
+                    timeframe=r.timeframe,
                     active=r.active,
                     timestamp=r.timestamp,
-                    source_engine=r.source_engine,
-                    metadata=r.metadata_json or {},
                 )
                 for r in rows
             ]

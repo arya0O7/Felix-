@@ -6,10 +6,10 @@ ranking, top strategy selection, lifecycle tracking, and domain event publishing
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from typing import Any
 
+from app.core.tasks import spawn_background_task
 from app.events.bus import Event, EventBus
 from app.shared.contracts.decision import TradeCandidate
 from app.shared.contracts.events import DomainEventType
@@ -126,11 +126,7 @@ class StrategyEngine:
                     "take_profit": activated_top.take_profit,
                 },
             )
-            try:
-                loop = asyncio.get_running_loop()
-                loop.create_task(self.event_bus.publish(event))
-            except RuntimeError:
-                pass
+            spawn_background_task(self.event_bus.publish(event))
 
         logger.info(
             "Generated and ranked %d strategies for %s (Top: %s, Score: %.1f)",
@@ -177,10 +173,6 @@ class StrategyEngine:
                     "reason": reason,
                 },
             )
-            try:
-                loop = asyncio.get_running_loop()
-                loop.create_task(self.event_bus.publish(event))
-            except RuntimeError:
-                pass
+            spawn_background_task(self.event_bus.publish(event))
 
         return updated

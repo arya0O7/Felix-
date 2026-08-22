@@ -16,33 +16,33 @@ Layers communicate only through their outward-facing interfaces, and
 dependencies flow inward (API -> Service -> Repository -> Database).
 """
 
-from contextlib import asynccontextmanager
+import logging
 from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+from datetime import UTC
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1.endpoints.market_context import set_market_context_service
+from app.api.v1.endpoints.auth import router as auth_router
 from app.api.v1.endpoints.health import router as health_router
+from app.api.v1.endpoints.market_context import set_market_context_service
 from app.api.v1.endpoints.market_data import set_market_data_service
-from app.api.v1.router import api_v1_router
-from app.api.v1.endpoints.market_ws import router as ws_router
 from app.api.v1.endpoints.market_realtime import router as realtime_router
+from app.api.v1.endpoints.market_ws import router as ws_router
+from app.api.v1.router import api_v1_router
 from app.core.config import get_settings
 from app.core.database import async_session_factory
+from app.events.bridge import RedisEventBridge
 from app.events.bus import EventBus
 from app.market_context.service import MarketContextService
-from app.market_data.connection_manager import ConnectionManager
-from app.market_data.repository import CandleRepository
 from app.market_data.service import MarketDataService
 from app.middleware.correlation import (
     CorrelationIdMiddleware,
     ExceptionHandlingMiddleware,
     TimingMiddleware,
 )
-
-
-import logging
+from app.omnitrader.client import OmniTraderClient
 
 logger = logging.getLogger(__name__)
 
@@ -96,7 +96,6 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     set_decision_service(decision_service)
 
     from app.api.v1.endpoints.risk import set_risk_service
-    from app.core.database import async_session_factory
     from app.risk.events import register_risk_event_handlers
     from app.risk.service import RiskService
 
@@ -176,7 +175,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     create_knowledge_graph_service(event_bus=event_bus, session_factory=async_session_factory)
 
     from app.api.v1.endpoints.market_intelligence import set_market_intelligence_service
-    from app.market_intelligence.connectors.economic_calendar import EconomicCalendarConnector
+    from app.market_intelligence.connectors.economic_calendar import (
+        EconomicCalendarConnector,
+    )
     from app.market_intelligence.service import MarketIntelligenceService
 
     mi_service = MarketIntelligenceService(
@@ -201,8 +202,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     except (ValueError, ImportError, Exception) as e:
         logger.warning("Broker service init deferred: %s", e)
 
-    from app.market_data.providers.mt5 import MT5Provider
     from app.market_data.providers.mock import MockProvider
+    from app.market_data.providers.mt5 import MT5Provider
 
     # Register providers
     service.register_provider(MT5Provider())
@@ -215,27 +216,60 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     set_market_data_service(service)
 
+    # --- OmniTrader bridge ---
+    # Constructing the client opens no connections, so a stopped OmniTrader does
+    # not delay or fail startup. See app/omnitrader/client.py.
+    from app.api.v1.endpoints.omnitrader import set_omnitrader_client
+
+    settings = get_settings()
+    omnitrader_client = OmniTraderClient(
+        base_url=settings.omnitrader_url,
+        timeout_seconds=settings.omnitrader_timeout_seconds,
+    )
+    set_omnitrader_client(omnitrader_client)
+    logger.info("OmniTrader bridge configured for %s", omnitrader_client.base_url)
+
+    # --- Cross-system event bridge (Redis Streams) ---
+    event_bridge: RedisEventBridge | None = None
+    if settings.events_bridge_enabled:
+        import redis.asyncio as aioredis
+
+        from app.core.redis import redis_pool
+
+        bridge_redis = aioredis.Redis(connection_pool=redis_pool)
+        event_bridge = RedisEventBridge(
+            event_bus,
+            bridge_redis,
+            publish_stream=settings.events_bridge_publish_stream,
+            subscribe_stream=settings.events_bridge_subscribe_stream,
+        )
+        await event_bridge.start()
+
     try:
         yield
     finally:
+        if event_bridge is not None:
+            await event_bridge.stop()
         live_task.cancel()
         await asyncio.gather(live_task, return_exceptions=True)
         await service.disconnect()
         if not provider_task.done():
             provider_task.cancel()
             await asyncio.gather(provider_task, return_exceptions=True)
+        await omnitrader_client.aclose()
 
 
 async def _start_live_engine_loop(service: MarketDataService) -> None:
     """Continuous live engine orchestration loop updating real system events."""
     import asyncio
     import random
-    from datetime import datetime, timezone
+    from datetime import datetime
+
     from app.api.v1.endpoints.audit import get_audit_service
-    from app.shared.contracts.audit import TimelineEvent
     from app.market_data.providers.realtime import get_realtime_provider
-    from app.smart_money.service import SmartMoneyService
+    from app.shared.contracts.audit import TimelineEvent
     from app.shared.contracts.candle import Candle
+    from app.smart_money.service import SmartMoneyService
 
     symbols = ["XAUUSD", "BTCUSD", "EURUSD", "USDJPY", "USDCAD", "AUDUSD"]
     idx = 0
@@ -259,7 +293,7 @@ async def _start_live_engine_loop(service: MarketDataService) -> None:
                     TimelineEvent(
                         engine="MARKET",
                         event_type="TICK_INGESTED",
-                        timestamp=datetime.now(timezone.utc),
+                        timestamp=datetime.now(UTC),
                         duration_ms=1.1,
                         output_references={"description": f"{sym} Tick ${price} ({chg:+.2f}%)"}
                     )
@@ -274,7 +308,7 @@ async def _start_live_engine_loop(service: MarketDataService) -> None:
                 candles = [
                     Candle(
                         symbol=sym, timeframe="M15",
-                        timestamp=datetime.fromisoformat(c["timestamp"].replace("Z", "+00:00")) if isinstance(c.get("timestamp"), str) else datetime.now(timezone.utc),
+                        timestamp=datetime.fromisoformat(c["timestamp"].replace("Z", "+00:00")) if isinstance(c.get("timestamp"), str) else datetime.now(UTC),
                         open=float(c.get("open", 1.0)), high=float(c.get("high", 1.0)),
                         low=float(c.get("low", 1.0)), close=float(c.get("close", 1.0)),
                         volume=float(c.get("volume", 100))
@@ -290,7 +324,7 @@ async def _start_live_engine_loop(service: MarketDataService) -> None:
                     TimelineEvent(
                         engine="SMART_MONEY",
                         event_type="SMART_MONEY_ANALYZED",
-                        timestamp=datetime.now(timezone.utc),
+                        timestamp=datetime.now(UTC),
                         duration_ms=3.8,
                         output_references={"description": f"Real-time Smart Money: {ob_cnt} OBs detected on {sym} M15 (Equilibrium ${eq:,.2f})"}
                     )
@@ -301,7 +335,7 @@ async def _start_live_engine_loop(service: MarketDataService) -> None:
                     TimelineEvent(
                         engine="STRUCTURE",
                         event_type="BOS_CONFIRMED",
-                        timestamp=datetime.now(timezone.utc),
+                        timestamp=datetime.now(UTC),
                         duration_ms=2.2,
                         output_references={"description": f"Break of Structure (BOS) confirmed on {sym} M15"}
                     )
@@ -313,7 +347,7 @@ async def _start_live_engine_loop(service: MarketDataService) -> None:
                     TimelineEvent(
                         engine="EVIDENCE",
                         event_type="EVIDENCE_UPDATED",
-                        timestamp=datetime.now(timezone.utc),
+                        timestamp=datetime.now(UTC),
                         duration_ms=2.9,
                         output_references={"description": f"Composite Evidence Snapshot: {sym} score updated ({score}% Bullish)"}
                     )
@@ -325,7 +359,7 @@ async def _start_live_engine_loop(service: MarketDataService) -> None:
                     TimelineEvent(
                         engine="DECISION",
                         event_type="DECISION_EVALUATED",
-                        timestamp=datetime.now(timezone.utc),
+                        timestamp=datetime.now(UTC),
                         duration_ms=2.1,
                         output_references={"description": f"Decision Policy Engine: {sym} state updated to TRADE_CANDIDATE (Score: {score})"}
                     )
@@ -337,7 +371,7 @@ async def _start_live_engine_loop(service: MarketDataService) -> None:
                     TimelineEvent(
                         engine="KRONOS",
                         event_type="FORECAST_GENERATED",
-                        timestamp=datetime.now(timezone.utc),
+                        timestamp=datetime.now(UTC),
                         duration_ms=18.4,
                         output_references={"description": f"Kronos FM 24-step zero-shot forecast generated (+{bias}% Bullish bias)"}
                     )
@@ -348,9 +382,9 @@ async def _start_live_engine_loop(service: MarketDataService) -> None:
                     TimelineEvent(
                         engine="RISK",
                         event_type="RISK_VERIFIED",
-                        timestamp=datetime.now(timezone.utc),
+                        timestamp=datetime.now(UTC),
                         duration_ms=1.5,
-                        output_references={"description": f"Risk Governor verified daily drawdown limit (< 2.0%)"}
+                        output_references={"description": "Risk Governor verified daily drawdown limit (< 2.0%)"}
                     )
                 )
 
@@ -386,6 +420,7 @@ def create_app() -> FastAPI:
 
     # --- Routes ---
     application.include_router(health_router, prefix=f"{settings.api_v1_prefix}/health")
+    application.include_router(auth_router, prefix=f"{settings.api_v1_prefix}/auth")
     application.include_router(api_v1_router, prefix=settings.api_v1_prefix)
     application.include_router(ws_router)
     application.include_router(realtime_router, prefix="/api/v1/market")

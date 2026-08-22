@@ -1,6 +1,6 @@
 """Tests for TrendQualityAnalyzer."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.market_context.trend_quality import TrendQualityAnalyzer
 from app.shared.contracts.structure import (
@@ -14,7 +14,7 @@ from app.shared.contracts.structure import (
 class TestTrendQualityAnalyzer:
     def test_pristine_trend_quality(self):
         analyzer = TrendQualityAnalyzer()
-        ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         bos = BOSResult(
             detected=True, type="Bullish", broken_level=1990.0, timestamp=ts

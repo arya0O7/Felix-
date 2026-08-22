@@ -1,7 +1,8 @@
 """Tests for the MockProvider."""
 
+from datetime import UTC, datetime
+
 import pytest
-from datetime import datetime, timedelta, timezone
 
 from app.market_data.providers.mock import MockProvider
 
@@ -67,8 +68,8 @@ class TestMockProviderCandles:
 
     @pytest.mark.asyncio
     async def test_get_historical_candles(self, connected_provider: MockProvider) -> None:
-        start = datetime(2024, 1, 1, tzinfo=timezone.utc)
-        end = datetime(2024, 1, 1, 1, 0, tzinfo=timezone.utc)
+        start = datetime(2024, 1, 1, tzinfo=UTC)
+        end = datetime(2024, 1, 1, 1, 0, tzinfo=UTC)
 
         candles = await connected_provider.get_historical_candles(
             "EURUSD", "M15", start, end
@@ -81,8 +82,8 @@ class TestMockProviderCandles:
 
     @pytest.mark.asyncio
     async def test_candles_sorted_ascending(self, connected_provider: MockProvider) -> None:
-        start = datetime(2024, 1, 1, tzinfo=timezone.utc)
-        end = datetime(2024, 1, 2, tzinfo=timezone.utc)
+        start = datetime(2024, 1, 1, tzinfo=UTC)
+        end = datetime(2024, 1, 2, tzinfo=UTC)
 
         candles = await connected_provider.get_historical_candles(
             "EURUSD", "M15", start, end
@@ -104,8 +105,8 @@ class TestMockProviderCandles:
 
     @pytest.mark.asyncio
     async def test_different_timeframes(self, connected_provider: MockProvider) -> None:
-        start = datetime(2024, 1, 1, tzinfo=timezone.utc)
-        end = datetime(2024, 1, 1, 2, 0, tzinfo=timezone.utc)
+        start = datetime(2024, 1, 1, tzinfo=UTC)
+        end = datetime(2024, 1, 1, 2, 0, tzinfo=UTC)
 
         for tf in ["M1", "M5", "M15", "M30", "H1"]:
             candles = await connected_provider.get_historical_candles(

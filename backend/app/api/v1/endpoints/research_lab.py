@@ -38,7 +38,6 @@ async def create_experiment(name: str, description: str = "",
     return {"id": exp["id"], "name": exp["name"], "status": "created"}
 
 
-@router.get("/{exp_id}")
 async def get_experiment(exp_id: str) -> dict:
     exp = await _eng().get_experiment(exp_id)
     if not exp:
@@ -52,7 +51,7 @@ async def run_experiment(exp_id: str) -> dict:
         run = await _eng().run_experiment(exp_id)
         return {"run_id": run["id"], "status": "completed", "results": run["results"]}
     except ValueError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
 
 
 @router.get("/{exp_id}/runs")
@@ -73,3 +72,9 @@ async def get_analytics() -> dict:
 @router.get("/datasets")
 async def list_datasets(limit: int = 20) -> list[dict]:
     return await _eng().list_datasets(limit=limit)
+
+
+# Registered last, on purpose. Starlette resolves routes in registration order,
+# so a "/{exp_id}" route declared above would shadow /compare, /analytics and
+# /datasets — each would be served as get_experiment(exp_id="compare").
+router.add_api_route("/{exp_id}", get_experiment, methods=["GET"])

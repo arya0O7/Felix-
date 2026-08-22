@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
+import { authFetch } from "../../lib/http";
 
 type AIStatus = "idle" | "thinking" | "retrieving" | "analyzing" | "offline";
 
@@ -60,7 +61,7 @@ export default function AIDock() {
     setTool("Trade Search");
 
     try {
-      const res = await fetch("/api/v1/copilot/chat", {
+      const res = await authFetch("/api/v1/copilot/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: msg }),

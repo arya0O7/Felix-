@@ -1,6 +1,6 @@
 """Tests for DecisionPolicyEvaluator."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.decision.policies import DecisionPolicyEvaluator
 from app.shared.contracts.decision import (
@@ -21,7 +21,7 @@ class TestDecisionPolicyEvaluator:
             min_scenario_probability=0.60,
         )
         evaluator = DecisionPolicyEvaluator(config)
-        ts = datetime.now(timezone.utc)
+        ts = datetime.now(UTC)
 
         scenario = ScenarioItem(
             id="s1",

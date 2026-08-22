@@ -6,11 +6,12 @@ Unifies PaperTradingEngine, PaperTradingRepository, and EventBus.
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.events.bus import EventBus
+from app.paper.engine import PaperTradingEngine
+from app.paper.repository import PaperTradingRepository
 from app.shared.contracts.paper import (
     FeatureFlag,
     PaperOrder,
@@ -20,8 +21,6 @@ from app.shared.contracts.paper import (
     VirtualAccount,
 )
 from app.shared.contracts.strategy import StrategyItem
-from app.paper.engine import PaperTradingEngine
-from app.paper.repository import PaperTradingRepository
 
 logger = logging.getLogger(__name__)
 

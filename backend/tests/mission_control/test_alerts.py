@@ -1,9 +1,8 @@
 """Unit tests for AlertCenter."""
 
-import pytest
 
-from app.shared.contracts.mission_control import AlertSeverity
 from app.mission_control.alerts import AlertCenter
+from app.shared.contracts.mission_control import AlertSeverity
 
 
 def test_alert_raising_and_acknowledgement():

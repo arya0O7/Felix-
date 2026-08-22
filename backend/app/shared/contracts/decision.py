@@ -6,10 +6,10 @@ configurations, trade candidates, decision items, and API response contracts.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import uuid
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
-import uuid
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -87,7 +87,7 @@ class TradeCandidate(BaseModel):
         default=None, description="Estimated R:R ratio"
     )
     timestamp: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc),
+        default_factory=lambda: datetime.now(UTC),
         description="Timestamp of candidate creation",
     )
 
@@ -135,7 +135,7 @@ class DecisionItem(BaseModel):
         default=None, description="Attached trade candidate if state is TRADE_CANDIDATE"
     )
     timestamp: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc),
+        default_factory=lambda: datetime.now(UTC),
         description="Timestamp of decision creation",
     )
 
@@ -161,5 +161,5 @@ class DecisionListResponse(BaseModel):
     latest_decision: DecisionItem | None = None
     decisions: list[DecisionItem] = Field(default_factory=list)
     timestamp: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+        default_factory=lambda: datetime.now(UTC)
     )

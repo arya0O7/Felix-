@@ -1,7 +1,9 @@
 """Instrument Lifecycle and Contract Roll Manager for Hermes X Backtester."""
 
-from datetime import datetime, timezone
+from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
+
 from app.backtest_engine.clock import ReadOnlyClock
 
 

@@ -1,13 +1,13 @@
 """Tests for MarketStructureEngine."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.market_structure.engine import MarketStructureEngine
 from app.shared.contracts.candle import Candle
 
 
 def _make_series_candles(count: int = 15, trend: str = "bullish") -> list[Candle]:
-    base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+    base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
     candles = []
     price = 100.0
     for i in range(count):

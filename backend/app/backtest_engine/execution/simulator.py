@@ -1,10 +1,10 @@
 """Bar t -> t+1 Order Execution Simulator with Partial Fills and Latency Processing."""
 
-from datetime import datetime
 from uuid import uuid4
-from app.shared.contracts.candle import Candle
-from app.backtest_engine.events import OrderEvent, FillEvent
+
+from app.backtest_engine.events import FillEvent, OrderEvent
 from app.backtest_engine.execution.costs import CostModel
+from app.shared.contracts.candle import Candle
 
 
 class ExecutionSimulator:

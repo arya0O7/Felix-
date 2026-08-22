@@ -6,6 +6,9 @@ Fair Value Gaps, Supply/Demand zones, and Premium/Discount zones.
 
 from __future__ import annotations
 
+import logging
+from datetime import UTC
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -22,12 +25,14 @@ from app.smart_money.service import SmartMoneyService
 
 router = APIRouter()
 
+logger = logging.getLogger(__name__)
+
 _smart_money_service: SmartMoneyService | None = None
 
 
 def get_smart_money_service() -> SmartMoneyService:
     """Get singleton SmartMoneyService instance."""
-    global _smart_money_service  # noqa: PLW0603
+    global _smart_money_service
     if _smart_money_service is None:
         from app.events.bus import event_bus
         _smart_money_service = SmartMoneyService(event_bus=event_bus)
@@ -36,15 +41,10 @@ def get_smart_money_service() -> SmartMoneyService:
 
 def set_smart_money_service(service: SmartMoneyService) -> None:
     """Set singleton SmartMoneyService instance at app startup."""
-    global _smart_money_service  # noqa: PLW0603
+    global _smart_money_service
     _smart_money_service = service
 
 
-@router.get(
-    "/{symbol}",
-    response_model=SmartMoneyResponse,
-    tags=["smart-money"],
-)
 @router.get(
     "/latest",
     response_model=SmartMoneyResponse,
@@ -59,24 +59,25 @@ async def get_latest_smart_money(
     service = get_smart_money_service()
     service.set_repository(SmartMoneyRepository(db))
     result = await service.get_latest_smart_money(symbol, timeframe)
-    
+
     if result is None:
         try:
+            from datetime import datetime
+
             from app.market_data.providers.realtime import get_realtime_provider
             from app.shared.contracts.candle import Candle
-            from datetime import datetime, timezone
             provider = get_realtime_provider()
             raw = await provider.get_historical(symbol, timeframe, count=100)
             if not raw:
                 raw = provider._generate_synthetic_historical(symbol, timeframe, count=100)
-            
+
             candles = []
             for c in raw:
                 ts = c.get("timestamp")
                 if isinstance(ts, str):
                     ts = datetime.fromisoformat(ts.replace("Z", "+00:00"))
                 elif not isinstance(ts, datetime):
-                    ts = datetime.now(timezone.utc)
+                    ts = datetime.now(UTC)
                 candles.append(Candle(
                     symbol=symbol,
                     timeframe=timeframe,
@@ -87,7 +88,7 @@ async def get_latest_smart_money(
                     close=float(c.get("close", 1.0)),
                     volume=float(c.get("volume", 100)),
                 ))
-            
+
             result = service.analyze_candles(candles)
 
             # Record real SMART_MONEY audit timeline event
@@ -102,7 +103,7 @@ async def get_latest_smart_money(
                     TimelineEvent(
                         engine="SMART_MONEY",
                         event_type="SMART_MONEY_ANALYZED",
-                        timestamp=datetime.now(timezone.utc),
+                        timestamp=datetime.now(UTC),
                         duration_ms=4.2,
                         output_references={
                             "description": f"Real-time Smart Money: {ob_cnt} OBs detected on {symbol} {timeframe} ({zone} Zone @ ${eq:,.2f})"
@@ -206,3 +207,16 @@ async def get_premium_discount(
             detail=f"No Premium/Discount analysis available for {symbol} {timeframe}",
         )
     return pd_zone
+
+
+# Registered last, on purpose. Starlette resolves routes in registration order,
+# so a "/{symbol}" route declared above would shadow every literal sub-path in
+# this module — /liquidity, /order-blocks, /fvg, /supply-demand and
+# /premium-discount would all be served as get_latest_smart_money(symbol="…").
+router.add_api_route(
+    "/{symbol}",
+    get_latest_smart_money,
+    methods=["GET"],
+    response_model=SmartMoneyResponse,
+    tags=["smart-money"],
+)

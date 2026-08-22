@@ -18,13 +18,13 @@ interface remains the same regardless of the underlying transport.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
-from datetime import datetime, timezone
 
 from app.market_data.events import MarketDataEventPublisher
 from app.market_data.normalizer import normalize_candle
 from app.market_data.providers.base import BaseProvider
-from app.market_data.schemas import Candle, StreamSubscription, SymbolInfo
+from app.market_data.schemas import Candle, StreamSubscription
 from app.market_data.validator import validate_candle
 
 logger = logging.getLogger(__name__)
@@ -112,10 +112,8 @@ class LiveCandleStream:
         self._running = False
         if self._poll_task is not None:
             self._poll_task.cancel()
-            try:
+            with contextlib.suppress(asyncio.CancelledError):
                 await self._poll_task
-            except asyncio.CancelledError:
-                pass
         logger.info("Live candle stream stopped")
 
     async def _poll_loop(self) -> None:

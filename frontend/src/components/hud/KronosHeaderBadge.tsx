@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { authFetch } from "../../lib/http";
 import { useHermesStore } from "../../store/hermesStore";
 import KronosStudioModal from "./KronosStudioModal";
 
@@ -28,7 +29,7 @@ export default function KronosHeaderBadge() {
     let mounted = true;
     const fetchKronos = async () => {
       try {
-        const res = await fetch(
+        const res = await authFetch(
           `/api/v1/scenarios/kronos/forecast/${selectedSymbol}?timeframe=M15&horizon=12`
         );
         if (res.ok) {

@@ -1,6 +1,6 @@
 """Tests for OrderBlockDetector."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.shared.contracts.candle import Candle
 from app.smart_money.order_block import OrderBlockDetector
@@ -23,7 +23,7 @@ def _make_candle(
 class TestOrderBlockDetector:
     def test_detect_bullish_order_block(self):
         detector = OrderBlockDetector()
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         t1 = base + timedelta(minutes=15)
         t2 = base + timedelta(minutes=30)
 

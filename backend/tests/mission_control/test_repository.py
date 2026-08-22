@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.shared.contracts.mission_control import AlertSeverity, SystemAlert
 from app.mission_control.repository import MissionControlRepository
+from app.shared.contracts.mission_control import AlertSeverity, SystemAlert
 
 
 @pytest.mark.asyncio

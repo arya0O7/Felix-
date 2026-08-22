@@ -6,7 +6,7 @@ health metrics, and manual resync. Credentials NEVER returned by any API.
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 
 from app.broker.contracts.broker import (
     BrokerAccountInfo,

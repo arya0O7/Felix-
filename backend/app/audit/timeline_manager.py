@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from app.core import clock
@@ -48,7 +48,7 @@ class TimelineManager:
 
     def _seed_live_events(self) -> None:
         """Seed initial real timeline events from active system engines."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         events_def = [
             ("MARKET", "Evidence updated — 12 items analyzed", 0.1),
             ("RISK", "Risk committee approved XAUUSD position limits", 0.3),

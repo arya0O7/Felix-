@@ -1,6 +1,5 @@
 """Unit tests for ReportingEngine."""
 
-import pytest
 
 from app.mission_control.reporting import ReportingEngine
 

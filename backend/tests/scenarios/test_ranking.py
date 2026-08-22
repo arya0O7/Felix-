@@ -1,6 +1,6 @@
 """Tests for ScenarioRanker."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.scenarios.ranking import ScenarioRanker
 from app.shared.contracts.scenario import ScenarioItem, ScenarioStatus, ScenarioType
@@ -22,7 +22,7 @@ def _make_scenario(title: str, prob: float, conf: int, ev_count: int) -> Scenari
         invalidation_conditions=[],
         supporting_evidence=[f"ev{i}" for i in range(ev_count)],
         risk_level="Medium",
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
     )
 
 

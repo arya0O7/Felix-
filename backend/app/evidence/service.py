@@ -7,6 +7,7 @@ EvidenceEngine, EvidenceRepository, and EventBus subscribers.
 from __future__ import annotations
 
 import logging
+from datetime import UTC
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -87,11 +88,12 @@ class EvidenceService:
         active = self.engine.registry.get_active_evidence(symbol, timeframe)
         if not active:
             try:
-                from app.market_data.providers.realtime import get_realtime_provider
-                from app.smart_money.service import SmartMoneyService
-                from app.shared.contracts.candle import Candle
+                from datetime import datetime
+
                 from app.events.bus import event_bus
-                from datetime import datetime, timezone
+                from app.market_data.providers.realtime import get_realtime_provider
+                from app.shared.contracts.candle import Candle
+                from app.smart_money.service import SmartMoneyService
 
                 provider = get_realtime_provider()
                 raw = await provider.get_historical(symbol, timeframe, count=100)
@@ -104,7 +106,7 @@ class EvidenceService:
                     if isinstance(ts, str):
                         ts = datetime.fromisoformat(ts.replace("Z", "+00:00"))
                     elif not isinstance(ts, datetime):
-                        ts = datetime.now(timezone.utc)
+                        ts = datetime.now(UTC)
                     candles.append(Candle(
                         symbol=symbol,
                         timeframe=timeframe,
@@ -131,7 +133,7 @@ class EvidenceService:
                         TimelineEvent(
                             engine="EVIDENCE",
                             event_type="EVIDENCE_SNAPSHOT_UPDATED",
-                            timestamp=datetime.now(timezone.utc),
+                            timestamp=datetime.now(UTC),
                             duration_ms=3.1,
                             output_references={
                                 "description": f"Composite Evidence Snapshot: {symbol} score updated ({bullish}% Bullish)"

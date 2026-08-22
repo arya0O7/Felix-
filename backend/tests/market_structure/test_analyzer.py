@@ -1,6 +1,6 @@
 """Tests for StructureAnalyzer."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.market_structure.analyzer import StructureAnalyzer
 from app.shared.contracts.structure import SwingPoint
@@ -20,7 +20,7 @@ def _make_swing(swing_id: str, type_: str, price: float, ts: datetime) -> SwingP
 class TestStructureAnalyzer:
     def test_higher_high_and_higher_low(self):
         analyzer = StructureAnalyzer()
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         swings = [
             _make_swing("1", "HIGH", 100.0, base),
             _make_swing("2", "LOW", 50.0, base),
@@ -36,7 +36,7 @@ class TestStructureAnalyzer:
 
     def test_lower_high_and_lower_low(self):
         analyzer = StructureAnalyzer()
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         swings = [
             _make_swing("1", "HIGH", 110.0, base),
             _make_swing("2", "LOW", 60.0, base),

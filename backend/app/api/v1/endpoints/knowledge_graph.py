@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 
+from app.core.security import require_permissions
 from app.knowledge_graph.service import (
     KnowledgeGraphService,
     get_knowledge_graph_service,
@@ -32,7 +33,6 @@ from app.shared.contracts.knowledge_graph import (
     TemporalActivity,
     TradeLineage,
 )
-from app.core.security import require_permissions
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -379,7 +379,7 @@ async def explain_decision(
     try:
         return await service.explain_decision(decision_id)
     except ValueError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
 
 
 @router.get("/causal/lineage/{position_id}", response_model=TradeLineage)
@@ -391,7 +391,7 @@ async def trade_lineage(
     try:
         return await service.trade_lineage(position_id)
     except ValueError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
 
 
 # ============================================================

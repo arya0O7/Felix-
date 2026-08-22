@@ -6,13 +6,11 @@ Database persistence layer for Digital Twin simulation runs and twin reports.
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import clock
-from app.models.digital_twin import DigitalTwinReportModel, DigitalTwinRunModel
+from app.models.digital_twin import DigitalTwinReportModel
 from app.shared.contracts.digital_twin import FailureAnalysis, TwinMetrics, TwinReport
 
 logger = logging.getLogger(__name__)

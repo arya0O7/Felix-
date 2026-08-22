@@ -8,12 +8,17 @@ import {
 
 type Tab = "overview" | "positions" | "metrics";
 
+type Status = Awaited<ReturnType<typeof getStatus>>;
+type Account = Awaited<ReturnType<typeof getAccount>>;
+type Position = Awaited<ReturnType<typeof getPositions>>[number];
+type Metrics = Awaited<ReturnType<typeof getMetrics>>;
+
 export default function BrokerDashboard() {
   const [tab, setTab] = useState<Tab>("overview");
-  const [status, setStatus] = useState<any>(null);
-  const [account, setAccount] = useState<any>(null);
-  const [positions, setPositions] = useState<any[]>([]);
-  const [metrics, setMetrics] = useState<any>(null);
+  const [status, setStatus] = useState<Status | null>(null);
+  const [account, setAccount] = useState<Account | null>(null);
+  const [positions, setPositions] = useState<Position[]>([]);
+  const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
@@ -29,8 +34,8 @@ export default function BrokerDashboard() {
       setAccount(a);
       setPositions(p);
       setMetrics(m);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
@@ -171,7 +176,7 @@ export default function BrokerDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {positions.map((p: any, i: number) => (
+                {positions.map((p, i) => (
                   <tr key={p.ticket || i} style={{ borderBottom: "1px solid #222" }}>
                     <td style={{ padding: "8px 4px" }}>{p.symbol}</td>
                     <td style={{ padding: "8px 4px", textTransform: "uppercase", color: p.side === "buy" ? "#4ECDC4" : "#E74C3C" }}>{p.side}</td>

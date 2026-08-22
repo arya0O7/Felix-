@@ -11,7 +11,7 @@ Evaluates configurable policy rules against scenarios and opportunity scores:
 from __future__ import annotations
 
 import logging
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.shared.contracts.decision import (
     DecisionPolicyConfig,

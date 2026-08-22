@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { authFetch } from "../lib/http";
 
 interface Experiment {
   id: string;
@@ -18,6 +19,44 @@ interface Experiment {
   expectancy?: number;
   created: string;
   parameters: Record<string, number | string>;
+}
+
+interface PineTemplate {
+  id: string;
+  name: string;
+  code: string;
+}
+
+interface PineTrade {
+  trade_id: number | string;
+  type: string;
+  entry_time?: string;
+  entry_price: number;
+  exit_price: number;
+  pnl: number;
+  status: string;
+}
+
+interface PineBacktestResult {
+  strategy_name: string;
+  net_pnl: number;
+  net_pnl_percent: number;
+  initial_capital: number;
+  ending_capital: number;
+  win_rate: number;
+  profit_factor: number;
+  sharpe_ratio: number;
+  max_drawdown: number;
+  avg_r_multiple?: number;
+  expectancy_usd?: number;
+  total_trades?: number;
+  out_of_sample?: {
+    total_trades: number;
+    win_rate: number;
+    profit_factor: number;
+    net_pnl: number;
+  };
+  trades?: PineTrade[];
 }
 
 const EXPERIMENTS: Experiment[] = [
@@ -189,13 +228,13 @@ export default function ResearchLab() {
   const [pineTimeframe, setPineTimeframe] = useState<string>("M15");
   const [initialCapital, setInitialCapital] = useState<number>(100000);
   const [isTestingPine, setIsTestingPine] = useState<boolean>(false);
-  const [pineResult, setPineResult] = useState<any | null>(null);
-  const [pineTemplates, setPineTemplates] = useState<any[]>([]);
+  const [pineResult, setPineResult] = useState<PineBacktestResult | null>(null);
+  const [pineTemplates, setPineTemplates] = useState<PineTemplate[]>([]);
 
   const compareExperiment = EXPERIMENTS.find((e) => e.id === compareWithId) || EXPERIMENTS[1];
 
   useEffect(() => {
-    fetch("/api/v1/backtest/templates")
+    authFetch("/api/v1/backtest/templates")
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) setPineTemplates(data);
@@ -228,7 +267,7 @@ export default function ResearchLab() {
     setIsTestingPine(true);
     setPineResult(null);
     try {
-      const resp = await fetch("/api/v1/backtest/pine", {
+      const resp = await authFetch("/api/v1/backtest/pine", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -252,8 +291,8 @@ export default function ResearchLab() {
         }
         alert(`Backtest notification: ${msg}`);
       }
-    } catch (e: any) {
-      alert(`Backtest error: ${e.message || "Failed to execute backtest"}`);
+    } catch {
+      alert("Backtest error: Failed to execute backtest");
     } finally {
       setIsTestingPine(false);
     }
@@ -317,15 +356,15 @@ export default function ResearchLab() {
       <div style={{ display: "flex", flexDirection: "column", overflow: "hidden" }}>
         {/* Navigation Tabs */}
         <div style={{ display: "flex", gap: 0, borderBottom: "1px solid rgba(0,212,255,0.1)", background: "rgba(0,10,20,0.4)" }}>
-          {[
+          {([
             { id: "overview", label: "OVERVIEW & METRICS" },
             { id: "compare", label: "SIDE-BY-SIDE COMPARE" },
             { id: "params", label: "PARAMETER SWEEP ENGINE" },
             { id: "pine", label: "📜 PINE SCRIPT BACKTESTER" },
-          ].map((t) => (
+          ] as const).map((t) => (
             <button
               key={t.id}
-              onClick={() => setTab(t.id as any)}
+              onClick={() => setTab(t.id)}
               style={{
                 padding: "10px 18px",
                 fontSize: 10,
@@ -656,7 +695,7 @@ export default function ResearchLab() {
                     <MetricCard label="Sharpe Ratio" value={pineResult.sharpe_ratio.toString()} color={pineResult.sharpe_ratio >= 1.0 ? "var(--jarvis-cyan)" : "var(--jarvis-red)"} />
                     <MetricCard label="Max Drawdown" value={`${pineResult.max_drawdown}%`} color={pineResult.max_drawdown <= 20 ? "var(--jarvis-green)" : "var(--jarvis-red)"} />
                     <MetricCard label="Avg R-Multiple" value={`${pineResult.avg_r_multiple || 1.2}R`} color="var(--jarvis-cyan)" />
-                    <MetricCard label="Expectancy" value={`$${pineResult.expectancy_usd || 0}`} color={pineResult.expectancy_usd >= 0 ? "var(--jarvis-green)" : "var(--jarvis-red)"} />
+                    <MetricCard label="Expectancy" value={`$${pineResult.expectancy_usd ?? 0}`} color={(pineResult.expectancy_usd ?? 0) >= 0 ? "var(--jarvis-green)" : "var(--jarvis-red)"} />
                   </div>
 
                   {/* Out-of-Sample (OOS) Walk-Forward Validation Results */}
@@ -693,7 +732,7 @@ export default function ResearchLab() {
                           </tr>
                         </thead>
                         <tbody>
-                          {pineResult.trades.map((tr: any) => (
+                          {(pineResult.trades ?? []).map((tr) => (
                             <tr key={tr.trade_id} style={{ borderBottom: "1px solid rgba(0,212,255,0.05)" }}>
                               <td style={{ padding: 4, color: "var(--jarvis-text-dim)" }}>{tr.trade_id}</td>
                               <td style={{ padding: 4, color: tr.type === "BUY" ? "var(--jarvis-green)" : "var(--jarvis-orange)", fontWeight: "bold" }}>{tr.type}</td>

@@ -1,6 +1,5 @@
 """Unit tests for ExecutionMetricsTracker."""
 
-import pytest
 
 from app.execution.metrics import ExecutionMetricsTracker
 

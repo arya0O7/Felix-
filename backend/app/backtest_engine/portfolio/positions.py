@@ -2,6 +2,7 @@
 
 from decimal import Decimal
 from typing import NamedTuple
+
 from app.backtest_engine.events import FillEvent
 
 

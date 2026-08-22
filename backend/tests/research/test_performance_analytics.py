@@ -1,6 +1,5 @@
 """Unit tests for ResearchPerformanceAnalytics."""
 
-import pytest
 
 from app.research.performance_analytics import ResearchPerformanceAnalytics
 

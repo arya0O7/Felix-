@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 
@@ -45,7 +45,7 @@ class BaseIntelligenceConnector(ABC):
             return "down"
 
     def record_success(self) -> None:
-        self._last_fetch = datetime.now(timezone.utc)
+        self._last_fetch = datetime.now(UTC)
         self._error_count = 0
 
     def record_error(self) -> None:

@@ -6,12 +6,18 @@ virtual account tracking, trade journaling, performance analytics, and event pub
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import uuid
 from typing import Any
 
+from app.core.tasks import spawn_background_task
 from app.events.bus import Event, EventBus
+from app.paper.fill_simulator import ExecutionQualityProfile, FillSimulator
+from app.paper.flags import FeatureFlagManager
+from app.paper.journal import TradeJournal
+from app.paper.performance import PaperPerformanceAnalytics
+from app.paper.position_manager import PositionManager
+from app.paper.virtual_account import VirtualAccountManager
 from app.shared.contracts.events import DomainEventType
 from app.shared.contracts.paper import (
     OrderStatus,
@@ -20,16 +26,9 @@ from app.shared.contracts.paper import (
     PaperPerformanceMetrics,
     PaperPosition,
     PositionSide,
-    TradeJournalEntry,
     VirtualAccount,
 )
 from app.shared.contracts.strategy import StrategyItem
-from app.paper.fill_simulator import ExecutionQualityProfile, FillSimulator
-from app.paper.flags import FeatureFlagManager
-from app.paper.journal import TradeJournal
-from app.paper.performance import PaperPerformanceAnalytics
-from app.paper.position_manager import PositionManager
-from app.paper.virtual_account import VirtualAccountManager
 
 logger = logging.getLogger(__name__)
 
@@ -103,7 +102,7 @@ class PaperTradingEngine:
 
         for pos in closed_positions:
             self.account_manager.apply_realized_pnl(pos.realized_pnl_usd)
-            entry = self.journal.record_closed_position(pos)
+            self.journal.record_closed_position(pos)
             self._publish_event(DomainEventType.PAPER_POSITION_CLOSED, {"position_id": pos.position_id, "pnl_usd": pos.realized_pnl_usd})
 
         return closed_positions
@@ -127,8 +126,4 @@ class PaperTradingEngine:
         if not self.event_bus:
             return
         event = Event(event_type=event_type, payload=payload)
-        try:
-            loop = asyncio.get_running_loop()
-            loop.create_task(self.event_bus.publish(event))
-        except RuntimeError:
-            pass
+        spawn_background_task(self.event_bus.publish(event))

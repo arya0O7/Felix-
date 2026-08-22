@@ -1,6 +1,5 @@
 """Unit tests for SystemHealthMonitor."""
 
-import pytest
 
 from app.mission_control.health import SystemHealthMonitor
 

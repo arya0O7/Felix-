@@ -10,8 +10,9 @@ Exposes endpoints for Decision Engine:
 from __future__ import annotations
 
 import logging
+from datetime import UTC
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -32,7 +33,7 @@ _decision_service: DecisionService | None = None
 
 def get_decision_service() -> DecisionService:
     """Dependency provider for DecisionService."""
-    global _decision_service  # noqa: PLW0603
+    global _decision_service
     if _decision_service is None:
         from app.events.bus import event_bus
         _decision_service = DecisionService(event_bus=event_bus)
@@ -51,11 +52,6 @@ def set_decision_service(service: DecisionService) -> None:
     tags=["decisions"],
 )
 @router.get(
-    "/{symbol}",
-    response_model=DecisionResponse,
-    tags=["decisions"],
-)
-@router.get(
     "/latest",
     response_model=DecisionResponse,
     tags=["decisions"],
@@ -69,10 +65,23 @@ async def get_latest_decision(
     """Get latest decision contract for symbol and timeframe."""
     if not isinstance(service, DecisionService):
         service = get_decision_service()
+
+    # Serve the engine's stored decision when one exists; synthesize from
+    # live evidence only as a fallback for scopes with no recorded decision.
+    stored = await service.get_latest_decision_async(symbol, timeframe, db)
+    if stored is not None:
+        return DecisionResponse(decision=stored)
+
     try:
+        from datetime import datetime
+
         from app.api.v1.endpoints.evidence import get_evidence_service
-        from datetime import datetime, timezone
-        from app.shared.contracts.decision import DecisionItem, DecisionState, DecisionLifecycleStatus, OpportunityScoreBreakdown
+        from app.shared.contracts.decision import (
+            DecisionItem,
+            DecisionLifecycleStatus,
+            DecisionState,
+            OpportunityScoreBreakdown,
+        )
 
         ev_service = get_evidence_service()
         ev_resp = await ev_service.get_latest_evidence_async(symbol, timeframe, db)
@@ -86,7 +95,7 @@ async def get_latest_decision(
             dec_state = DecisionState.NO_ACTION
 
         item = DecisionItem(
-            decision_id=f"dec_{symbol}_{int(datetime.now(timezone.utc).timestamp())}",
+            decision_id=f"dec_{symbol}_{int(datetime.now(UTC).timestamp())}",
             symbol=symbol,
             timeframe=timeframe,
             status=dec_state,
@@ -107,8 +116,8 @@ async def get_latest_decision(
                 freshness_score=90.0,
                 total_score=score,
             ),
-            timestamp=datetime.now(timezone.utc),
-            updated_at=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
         )
 
         # Record real DECISION timeline event
@@ -120,7 +129,7 @@ async def get_latest_decision(
                 TimelineEvent(
                     engine="DECISION",
                     event_type="DECISION_STATE_EVALUATED",
-                    timestamp=datetime.now(timezone.utc),
+                    timestamp=datetime.now(UTC),
                     duration_ms=2.4,
                     output_references={
                         "description": f"Decision Policy Engine: {symbol} state updated to {dec_state.value} (Score: {score:.1f})"
@@ -132,8 +141,14 @@ async def get_latest_decision(
 
     except Exception as err:
         logger.warning(f"Fallback decision generated due to error: {err}")
-        from datetime import datetime, timezone
-        from app.shared.contracts.decision import DecisionItem, DecisionState, DecisionLifecycleStatus, OpportunityScoreBreakdown
+        from datetime import datetime
+
+        from app.shared.contracts.decision import (
+            DecisionItem,
+            DecisionLifecycleStatus,
+            DecisionState,
+            OpportunityScoreBreakdown,
+        )
         item = DecisionItem(
             decision_id=f"dec_{symbol}_fallback",
             symbol=symbol,
@@ -156,8 +171,8 @@ async def get_latest_decision(
                 freshness_score=90.0,
                 total_score=85.0,
             ),
-            timestamp=datetime.now(timezone.utc),
-            updated_at=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
+            updated_at=datetime.now(UTC),
         )
     return DecisionResponse(decision=item)
 
@@ -213,3 +228,16 @@ async def get_decisions_history(
     """Get historical decision audit trail for replay analysis."""
     repo = DecisionRepository(db)
     return await repo.get_decision_history(symbol, timeframe, limit)
+
+
+# Registered last, on purpose. Starlette resolves routes in registration order,
+# so a "/{symbol}" route declared above would shadow every literal sub-path in
+# this module — /active, /trade-candidates and /history would all be served as
+# get_latest_decision(symbol="active").
+router.add_api_route(
+    "/{symbol}",
+    get_latest_decision,
+    methods=["GET"],
+    response_model=DecisionResponse,
+    tags=["decisions"],
+)

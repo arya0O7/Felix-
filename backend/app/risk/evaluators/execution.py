@@ -29,7 +29,7 @@ class ExecutionRiskEvaluator(BaseRiskEvaluator):
         execution: ExecutionState,
         policy: RiskPolicyConfig,
     ) -> CommitteeVote:
-        
+
         if not execution.broker_available:
             return CommitteeVote(
                 committee=self.name,
@@ -37,7 +37,7 @@ class ExecutionRiskEvaluator(BaseRiskEvaluator):
                 score=0.0,
                 reason="Broker connection is unavailable. Order routing aborted.",
             )
-            
+
         if execution.is_news_blackout:
             return CommitteeVote(
                 committee=self.name,
@@ -45,7 +45,7 @@ class ExecutionRiskEvaluator(BaseRiskEvaluator):
                 score=0.0,
                 reason="News blackout window is currently active. Trading is suspended.",
             )
-            
+
         if execution.latency_ms > 200.0:
             return CommitteeVote(
                 committee=self.name,
@@ -53,7 +53,7 @@ class ExecutionRiskEvaluator(BaseRiskEvaluator):
                 score=30.0,
                 reason=f"Broker latency ({execution.latency_ms}ms) is dangerously high.",
             )
-            
+
         if execution.latency_ms > 100.0:
             return CommitteeVote(
                 committee=self.name,
@@ -61,7 +61,7 @@ class ExecutionRiskEvaluator(BaseRiskEvaluator):
                 score=60.0,
                 reason=f"Broker latency ({execution.latency_ms}ms) is elevated. Slippage risk increased.",
             )
-            
+
         return CommitteeVote(
             committee=self.name,
             vote=CommitteeVoteResult.PASS,

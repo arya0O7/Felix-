@@ -1,8 +1,8 @@
 """Tests for Broker Connection Manager."""
 
-from unittest.mock import AsyncMock
 
 import pytest
+
 from app.broker.connection_manager import ConnectionManager, ConnectionState
 from app.broker.events import BrokerEventPublisher
 from app.events.bus import EventBus

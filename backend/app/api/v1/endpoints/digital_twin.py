@@ -10,21 +10,19 @@ Exposes endpoints for running stress simulations and inspecting twin reports:
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.digital_twin.service import DigitalTwinService
 from app.shared.contracts.digital_twin import (
     DigitalTwinRunConfig,
-    TwinReport,
     TwinReportListResponse,
     TwinReportResponse,
 )
-from app.shared.contracts.strategy import PositionSizingConfig, StrategyItem
-from app.digital_twin.service import DigitalTwinService
+from app.shared.contracts.strategy import StrategyItem
 
 logger = logging.getLogger(__name__)
 

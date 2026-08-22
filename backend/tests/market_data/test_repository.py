@@ -9,7 +9,7 @@ Test strategy:
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock
 
 import pytest
@@ -25,7 +25,6 @@ from app.market_data.repository import CandleRepository
 from app.market_data.schemas import Candle
 from app.models.base import Base
 from app.models.candle import CandleModel
-
 
 # ---------------------------------------------------------------------------
 # Fixtures — in-memory SQLite async engine for read/query tests
@@ -84,7 +83,7 @@ def _make_candle_model(
     return CandleModel(
         symbol=symbol,
         timeframe=timeframe,
-        timestamp=ts or datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc),
+        timestamp=ts or datetime(2024, 1, 15, 10, 0, tzinfo=UTC),
         open=open_,
         high=high,
         low=low,
@@ -109,7 +108,7 @@ def _make_candle_schema(
     return Candle(
         symbol=symbol,
         timeframe=timeframe,
-        timestamp=ts or datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc),
+        timestamp=ts or datetime(2024, 1, 15, 10, 0, tzinfo=UTC),
         open=open_,
         high=high,
         low=low,
@@ -121,7 +120,7 @@ def _make_candle_schema(
 
 async def _seed_candles(session: AsyncSession, count: int = 10) -> list[CandleModel]:
     """Insert a batch of CandleModel rows via ORM for query tests."""
-    base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+    base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
     models = []
     for i in range(count):
         m = _make_candle_model(
@@ -194,7 +193,7 @@ class TestGetCandles:
     ) -> None:
         """get_candles filters by start and end timestamps."""
         await _seed_candles(session, 10)  # 10 candles, 15 min apart
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         candles = await repo.get_candles(
             "EURUSD", "M15",
@@ -324,7 +323,7 @@ class TestDeleteCandles:
     ) -> None:
         """delete_candles respects start/end filters."""
         await _seed_candles(session, 10)
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         deleted = await repo.delete_candles(
             "EURUSD", "M15",
@@ -417,7 +416,7 @@ class TestUpsertMany:
         mock_session = AsyncMock(spec=AsyncSession)
         repo = CandleRepository(mock_session)
 
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         candles = [
             _make_candle_schema(ts=base + timedelta(minutes=15 * i))
             for i in range(5)
@@ -435,7 +434,7 @@ class TestUpsertMany:
 
         candles = [
             _make_candle_schema(
-                ts=datetime(2024, 1, 15, 10 + i, 0, tzinfo=timezone.utc)
+                ts=datetime(2024, 1, 15, 10 + i, 0, tzinfo=UTC)
             )
             for i in range(3)
         ]

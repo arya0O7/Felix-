@@ -1,9 +1,11 @@
 """Unit tests for StrategyEvaluator."""
 
-from datetime import datetime, timezone
-import pytest
 
-from app.shared.contracts.strategy import PositionSizingConfig, StrategyItem, StrategyType
+from app.shared.contracts.strategy import (
+    PositionSizingConfig,
+    StrategyItem,
+    StrategyType,
+)
 from app.strategy.evaluator import StrategyEvaluator
 
 

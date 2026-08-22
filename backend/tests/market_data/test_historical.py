@@ -1,8 +1,9 @@
 """Tests for the Historical Downloader."""
 
+from datetime import UTC, datetime
+from unittest.mock import AsyncMock
+
 import pytest
-from datetime import datetime, timedelta, timezone
-from unittest.mock import AsyncMock, MagicMock
 
 from app.market_data.events import MarketDataEventPublisher
 from app.market_data.historical import HistoricalDownloader
@@ -40,8 +41,8 @@ class TestHistoricalDownloader:
         request = DownloadRequest(
             symbol="EURUSD",
             timeframe="M15",
-            start=datetime(2024, 1, 1, tzinfo=timezone.utc),
-            end=datetime(2024, 1, 1, 1, 0, tzinfo=timezone.utc),
+            start=datetime(2024, 1, 1, tzinfo=UTC),
+            end=datetime(2024, 1, 1, 1, 0, tzinfo=UTC),
         )
         result = await downloader.download(request)
 
@@ -56,8 +57,8 @@ class TestHistoricalDownloader:
         request = DownloadRequest(
             symbol="EURUSD",
             timeframe="H1",
-            start=datetime(2024, 1, 1, tzinfo=timezone.utc),
-            end=datetime(2024, 1, 7, tzinfo=timezone.utc),
+            start=datetime(2024, 1, 1, tzinfo=UTC),
+            end=datetime(2024, 1, 7, tzinfo=UTC),
         )
         result = await downloader.download(request)
         assert result.candles_downloaded > 0
@@ -67,8 +68,8 @@ class TestHistoricalDownloader:
         request = DownloadRequest(
             symbol="EURUSD",
             timeframe="M15",
-            start=datetime(2024, 1, 1, tzinfo=timezone.utc),
-            end=datetime(2024, 1, 1, 0, 30, tzinfo=timezone.utc),
+            start=datetime(2024, 1, 1, tzinfo=UTC),
+            end=datetime(2024, 1, 1, 0, 30, tzinfo=UTC),
         )
         await downloader.download(request)
         downloader._repository.upsert_many.assert_called()
@@ -78,8 +79,8 @@ class TestHistoricalDownloader:
         request = DownloadRequest(
             symbol="EURUSD",
             timeframe="M15",
-            start=datetime(2024, 1, 1, tzinfo=timezone.utc),
-            end=datetime(2024, 1, 1, 0, 30, tzinfo=timezone.utc),
+            start=datetime(2024, 1, 1, tzinfo=UTC),
+            end=datetime(2024, 1, 1, 0, 30, tzinfo=UTC),
         )
         await downloader.download(request)
         downloader._event_publisher.publish_new_candle.assert_called()
@@ -89,7 +90,7 @@ class TestHistoricalDownloader:
         result = await downloader.download_range(
             symbol="GBPUSD",
             timeframe="H1",
-            start=datetime(2024, 1, 1, tzinfo=timezone.utc),
-            end=datetime(2024, 1, 1, 2, 0, tzinfo=timezone.utc),
+            start=datetime(2024, 1, 1, tzinfo=UTC),
+            end=datetime(2024, 1, 1, 2, 0, tzinfo=UTC),
         )
         assert result.symbol == "GBPUSD"

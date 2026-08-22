@@ -1,11 +1,14 @@
 """Integration tests for DigitalTwinEngine."""
 
-import pytest
 
+from app.digital_twin.engine import DigitalTwinEngine
 from app.events.bus import EventBus
 from app.shared.contracts.digital_twin import DigitalTwinApproval, DigitalTwinRunConfig
-from app.shared.contracts.strategy import PositionSizingConfig, StrategyItem, StrategyType
-from app.digital_twin.engine import DigitalTwinEngine
+from app.shared.contracts.strategy import (
+    PositionSizingConfig,
+    StrategyItem,
+    StrategyType,
+)
 
 
 def test_digital_twin_engine_run():

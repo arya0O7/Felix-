@@ -24,7 +24,20 @@
       "Bash(PYTHONPATH=\".\" .venv/bin/python -m pytest omnitrader/tests/events/test_bus.py omnitrader/tests/delivery/test_router.py omnitrader/tests/scheduler/test_scheduler.py omnitrader/tests/tracing/test_otel.py -v)",
       "Bash(curl *)",
       "WebFetch(domain:localhost)",
-      "Bash(PYTHONPATH=. .venv/bin/python -c ' *)"
+      "Bash(PYTHONPATH=. .venv/bin/python -c ' *)",
+      "mcp__codebase-memory-mcp__list_projects",
+      "mcp__omnitrader__check_health",
+      "Bash(sed 's/=.*/=<redacted>/' backend/.env)",
+      "Bash(awk -F= '/JWT_SECRET/{print \"len=\"length\\($2\\)}' backend/.env)",
+      "Bash(.venv/bin/python --version)",
+      "Bash(.venv/bin/python -c \"import fastapi,sqlalchemy,asyncpg,redis,jwt,passlib,httpx; print\\('backend deps OK'\\)\")",
+      "Read(//Library/Frameworks/Python.framework/Versions/**)",
+      "Bash(python3 -c \"import fastapi,mcp,apscheduler,yfinance,rich; print\\('omni deps OK'\\)\")",
+      "Bash(HERMES_JWT_SECRET=devsecret_local_only_0123456789abcdefghij HERMES_POSTGRES_USER=hermes HERMES_POSTGRES_PASSWORD=hermes_dev_pw_local HERMES_POSTGRES_DB=hermes_x /Library/Frameworks/Python.framework/Versions/3.10/bin/python3 -c ' *)",
+      "Bash(grep -v \"^$\")",
+      "Bash(grep -rln \"fetch\\(\\\\`\\\\?/api/\\\\|fetch\\(\\\\\"/api/\\\\|fetch\\('/api/\" --include=\"*.ts\" --include=\"*.tsx\" .)",
+      "Bash(cd \"/Users/arya/Downloads/Hermes X/backend/app/api/v1/endpoints\" && ls *.py | tr '\\\\n' ' '; echo; echo \"=== router registrations ===\"; grep -n 'include_router' ../router.py)",
+      "Bash(./.venv/bin/python -c ' *)"
     ]
   },
   "enableAllProjectMcpServers": true,

@@ -5,17 +5,17 @@ project. We use pytest fixtures to manage test database sessions and
 HTTP clients.
 """
 
-import asyncio
 from collections.abc import AsyncGenerator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 
-from app.main import app
+from app.api.v1.endpoints.auth import DEV_PERMISSIONS
+from app.core.security import create_access_token
 from app.events.bus import EventBus
-from app.market_data.events import MarketDataEventPublisher
+from app.main import app
 from app.market_data.providers.mock import MockProvider
 from app.market_data.schemas import Candle
 
@@ -38,7 +38,7 @@ def sample_candle() -> Candle:
     return Candle(
         symbol="EURUSD",
         timeframe="M15",
-        timestamp=datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc),
+        timestamp=datetime(2024, 1, 15, 10, 0, tzinfo=UTC),
         open=1.10000,
         high=1.10200,
         low=1.09800,
@@ -51,7 +51,7 @@ def sample_candle() -> Candle:
 @pytest.fixture
 def sample_candles() -> list[Candle]:
     """Provide a batch of valid sample candles."""
-    base_time = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+    base_time = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
     return [
         Candle(
             symbol="EURUSD",
@@ -59,7 +59,7 @@ def sample_candles() -> list[Candle]:
             timestamp=datetime(
                 base_time.year, base_time.month, base_time.day,
                 base_time.hour + i // 4, (base_time.minute + 15 * (i % 4)) % 60,
-                tzinfo=timezone.utc,
+                tzinfo=UTC,
             ),
             open=1.10000 + i * 0.00010,
             high=1.10200 + i * 0.00010,
@@ -72,13 +72,38 @@ def sample_candles() -> list[Candle]:
     ]
 
 
+@pytest.fixture
+def auth_token() -> str:
+    """Mint a real JWT carrying every permission the API defines.
+
+    ``api_v1_router`` gates every route on ``get_current_principal``, which
+    raises if you try to disable it, so an unauthenticated client receives 401
+    from every ``/api/v1/*`` route. Signing a genuine token keeps the tests on
+    the production auth path instead of overriding the dependency away.
+    """
+    return create_access_token(
+        subject="pytest",
+        role="admin",
+        permissions=list(DEV_PERMISSIONS),
+    )
+
+
+@pytest.fixture
+def auth_headers(auth_token: str) -> dict[str, str]:
+    """Authorization header for an all-permissions test principal."""
+    return {"Authorization": f"Bearer {auth_token}"}
+
+
 @pytest_asyncio.fixture
-async def client() -> AsyncGenerator[AsyncClient, None]:
+async def client(auth_headers: dict[str, str]) -> AsyncGenerator[AsyncClient, None]:
     """Provide an async HTTP client for testing endpoints.
 
     The client is bound to the FastAPI app using ASGITransport, allowing
     us to test the full request/response cycle without starting a server.
+    Requests carry a bearer token, since every ``/api/v1/*`` route requires one.
     """
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+    async with AsyncClient(
+        transport=transport, base_url="http://test", headers=auth_headers
+    ) as ac:
         yield ac

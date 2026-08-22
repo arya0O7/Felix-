@@ -5,9 +5,8 @@ Enforces state machine transition rules for execution strategies.
 
 from __future__ import annotations
 
-from enum import Enum
 import logging
-from typing import Any
+from enum import Enum
 
 from app.core import clock
 from app.shared.contracts.strategy import StrategyItem, StrategyLifecycleStatus
@@ -65,7 +64,7 @@ class StrategyLifecycleManager:
         if target_str not in allowed:
             raise ValueError(
                 f"Invalid strategy lifecycle transition from '{current_status}' to '{target_str}'. "
-                f"Allowed transitions: {sorted(list(allowed))}"
+                f"Allowed transitions: {sorted(allowed)}"
             )
 
         data = strategy.model_dump()
@@ -73,7 +72,7 @@ class StrategyLifecycleManager:
         data["updated_at"] = clock.now()
 
         if reason:
-            data["execution_rules"] = list(data.get("execution_rules", [])) + [f"Status transition: {reason}"]
+            data["execution_rules"] = [*list(data.get("execution_rules", [])), f"Status transition: {reason}"]
 
         logger.info(
             "Strategy %s transitioned from %s to %s (reason: %s)",

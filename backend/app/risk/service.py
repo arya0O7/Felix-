@@ -35,12 +35,12 @@ class RiskService:
     async def get_active_policy(self) -> RiskPolicyConfig:
         """Get the current risk policy configuration."""
         return await self.policy_engine.get_active_policy()
-        
+
     async def update_policy(self, policy: RiskPolicyConfig) -> RiskPolicyConfig:
         """Update the active risk policy configuration."""
         await self.repository.save_policy(policy)
         return policy
-        
+
     async def get_latest_approval(self, symbol: str | None = None) -> RiskApprovalObject | None:
         """Get the latest risk approval."""
         return await self.repository.get_latest_approval(symbol)
@@ -57,7 +57,7 @@ class RiskService:
         Evaluate a trade candidate through the Risk Committee.
         If account/portfolio/execution state are not provided, uses mocked default states.
         """
-        
+
         # In a real system, these would be fetched from live Account/Execution Engines.
         # Since those are not built yet, we mock them with defaults if not provided.
         if account is None:
@@ -69,13 +69,13 @@ class RiskService:
                 weekly_drawdown_pct=0.0,
                 monthly_drawdown_pct=0.0,
             )
-            
+
         if portfolio is None:
             portfolio = PortfolioState()
-            
+
         if execution is None:
             execution = ExecutionState()
-            
+
         # Run through the Risk Engine
         approval = await self.engine.evaluate_trade_candidate(
             candidate=candidate,
@@ -84,16 +84,16 @@ class RiskService:
             portfolio=portfolio,
             execution=execution,
         )
-        
+
         # Persist the result
         await self.repository.save_approval(approval)
-        
+
         # Publish event
         if approval.status in [RiskApprovalStatus.APPROVED, RiskApprovalStatus.CONDITIONAL_APPROVAL]:
             event_type = DomainEventType.TRADE_APPROVED
         else:
             event_type = DomainEventType.TRADE_REJECTED
-            
+
         await self.event_bus.publish(
             EventPayload(
                 event_type=event_type,
@@ -102,5 +102,5 @@ class RiskService:
                 data=approval.model_dump(mode="json"),
             )
         )
-        
+
         return approval

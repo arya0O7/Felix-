@@ -6,6 +6,7 @@ forecasting for financial market K-lines (candlesticks) using pre-trained PyTorc
 
 import logging
 from typing import Any
+
 from pydantic import BaseModel
 
 from app.ml.kronos.predictor import KronosPredictor

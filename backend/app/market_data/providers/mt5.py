@@ -17,14 +17,11 @@ environments where MT5 is not installed (e.g., CI, Docker on Linux).
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
-from typing import TYPE_CHECKING, Any
+from datetime import UTC, datetime
+from typing import Any
 
 from app.market_data.providers.base import BaseProvider
 from app.market_data.schemas import Candle, SymbolInfo
-
-if TYPE_CHECKING:
-    pass
 
 logger = logging.getLogger(__name__)
 
@@ -38,10 +35,10 @@ def _import_mt5() -> Any:
     Returns the module if available, None otherwise. Callers must check
     for None and raise appropriate errors.
     """
-    global _MT5  # noqa: PLW0603
+    global _MT5
     if _MT5 is None:
         try:
-            import MetaTrader5 as mt5  # noqa: F401, PLC0415
+            import MetaTrader5 as mt5
 
             _MT5 = mt5
         except ImportError:
@@ -269,7 +266,7 @@ class MT5Provider(BaseProvider):
         MT5 returns bars as numpy structured arrays with fields:
         time, open, high, low, close, tick_volume, spread, real_volume
         """
-        timestamp = datetime.fromtimestamp(bar["time"], tz=timezone.utc)
+        timestamp = datetime.fromtimestamp(bar["time"], tz=UTC)
         return Candle(
             symbol=symbol,
             timeframe=timeframe,

@@ -10,7 +10,11 @@ from typing import Any
 
 from app.core import clock
 from app.shared.contracts.decision import TradeCandidate
-from app.shared.contracts.strategy import PositionSizingConfig, StrategyItem, StrategyType
+from app.shared.contracts.strategy import (
+    PositionSizingConfig,
+    StrategyItem,
+    StrategyType,
+)
 from app.strategy.planners.base import BaseStrategyPlanner
 
 logger = logging.getLogger(__name__)

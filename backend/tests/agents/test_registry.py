@@ -1,6 +1,5 @@
 """Tests for Agent Registry — registration, routing, capabilities."""
 
-import pytest
 from app.agents.registry import ALL_AGENTS, AgentRegistry, get_agent_registry
 
 
@@ -35,7 +34,7 @@ class TestAgentRegistry:
         caps = registry.get_capabilities()
         assert len(caps) == len(ALL_AGENTS)
         for entry in caps:
-            assert len(list(entry.values())[0]) > 0
+            assert len(next(iter(entry.values()))) > 0
 
     def test_find_agents_for_market_query(self):
         registry = AgentRegistry()

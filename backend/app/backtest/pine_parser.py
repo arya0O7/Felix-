@@ -4,7 +4,6 @@ Parses TradingView Pine Script code, extracts indicator logic, inputs, and evalu
 """
 
 import re
-import math
 from typing import Any
 
 

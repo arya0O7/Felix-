@@ -1,6 +1,6 @@
 """Tests for SmartMoney Event Publisher & Handlers."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -32,7 +32,7 @@ async def test_smart_money_event_handler():
         payload={
             "symbol": "XAUUSD",
             "timeframe": "M15",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "open": 2000.0,
             "high": 2010.0,
             "low": 1995.0,

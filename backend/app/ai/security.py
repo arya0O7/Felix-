@@ -102,10 +102,7 @@ class SecurityManager:
         sanitized = self.input_validator.redact_secrets(sanitized)
 
         # 4. Rate limit
-        if user_id:
-            allowed = self.rate_limiter.check(user_id)
-        else:
-            allowed = True
+        allowed = self.rate_limiter.check(user_id) if user_id else True
 
         return {
             "valid": len(injections) == 0 and allowed,

@@ -7,10 +7,10 @@ and event publishing.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import uuid
 from datetime import datetime
-from typing import Any
 
 from app.core import clock
 from app.events.bus import EventBus
@@ -141,10 +141,8 @@ class ReplayController:
         """Stop replay execution."""
         if self._loop_task and not self._loop_task.done():
             self._loop_task.cancel()
-            try:
+            with contextlib.suppress(asyncio.CancelledError):
                 await self._loop_task
-            except asyncio.CancelledError:
-                pass
 
         clock.set_virtual_time(None)
         self.journal.finalize()
@@ -208,7 +206,6 @@ class ReplayController:
             while self._current_index < len(self._candles):
                 await self._pause_event.wait()
 
-                candle = self._candles[self._current_index]
                 await self._process_single_candle(self._current_index)
 
                 self._current_index += 1

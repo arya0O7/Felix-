@@ -45,13 +45,23 @@ class AIPlanner:
 
     def __init__(self) -> None:
         self._registry: ToolRegistry = get_tool_registry()
+        if not self._registry.list_tools():
+            # Ensure tools are available even when the planner is used
+            # without one of the agents/platform bootstrapping first.
+            from app.ai.tools.registry import register_all_tools
+
+            register_all_tools()
 
     async def plan_and_execute(
         self,
         query: str,
-        granted_permissions: set[str] | frozenset[str],
+        granted_permissions: set[str] | frozenset[str] | None = None,
     ) -> dict[str, Any]:
-        """Analyze query, build execution plan, run tools, return merged results."""
+        """Analyze query, build execution plan, run tools, return merged results.
+
+        ``granted_permissions=None`` means an unrestricted system-level call;
+        pass an explicit set to constrain which tools may run.
+        """
         plan = await self._build_plan(query)
         return await self._execute_plan(plan, granted_permissions)
 
@@ -96,6 +106,12 @@ class AIPlanner:
         granted_permissions: set[str] | frozenset[str] | None = None,
     ) -> dict[str, Any]:
         """Execute all steps in the plan, respecting dependencies."""
+        if granted_permissions is None:
+            granted_permissions = frozenset(
+                permission
+                for tool in self._registry.list_tools()
+                for permission in tool.permissions
+            )
         completed: set[str] = set()
         results: dict[str, Any] = {}
 
@@ -109,7 +125,7 @@ class AIPlanner:
                     result = await self._registry.execute(
                         step.tool_name, step.arguments, granted_permissions
                     )
-                    results[step.step_id] = result
+                    results[step.tool_name] = result
                     completed.add(step.step_id)
                     progress = True
             if not progress:

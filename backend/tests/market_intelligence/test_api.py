@@ -1,8 +1,9 @@
 """Tests for Market Intelligence API endpoints."""
 
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+
 from app.api.v1.endpoints.market_intelligence import set_market_intelligence_service
 
 

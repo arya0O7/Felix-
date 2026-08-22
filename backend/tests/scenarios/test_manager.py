@@ -1,6 +1,6 @@
 """Tests for ScenarioManager."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.scenarios.manager import ScenarioManager
 from app.shared.contracts.scenario import ScenarioItem, ScenarioStatus, ScenarioType
@@ -19,7 +19,7 @@ def _make_scenario(s_id: str, title: str, prob: float) -> ScenarioItem:
         expected_move_percent=1.5,
         expected_duration="2 hours",
         supporting_evidence=["BOS"],
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
     )
 
 

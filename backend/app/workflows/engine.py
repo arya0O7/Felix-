@@ -5,14 +5,12 @@ Event-driven automation. Never bypasses deterministic trading logic.
 
 from __future__ import annotations
 
-import asyncio
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
 from app.workflows.models import (
-    WorkflowApproval,
     WorkflowDefinition,
     WorkflowRun,
 )
@@ -35,6 +33,7 @@ class WorkflowEngine:
     async def evaluate_triggers(self, event_type: str, event_data: dict[str, Any]) -> list[WorkflowDefinition]:
         """Find workflows that should fire based on an event."""
         from sqlalchemy import select
+
         from app.workflows.models import WorkflowDefinition as WfModel
 
         session = self._sf()
@@ -47,9 +46,7 @@ class WorkflowEngine:
             matched = []
             for wf in res.scalars().all():
                 tc = wf.trigger_config or {}
-                if tc.get("event") == event_type or tc.get("event") == "*":
-                    matched.append(wf)
-                elif tc.get("event") and tc["event"] in str(event_data):
+                if tc.get("event") == event_type or tc.get("event") == "*" or (tc.get("event") and tc["event"] in str(event_data)):
                     matched.append(wf)
             return matched
         finally:
@@ -158,6 +155,7 @@ class WorkflowEngine:
                            context: dict | None = None) -> WorkflowRun:
         """Execute a complete workflow: check conditions → run actions → record results."""
         from sqlalchemy import select
+
         from app.workflows.models import WorkflowDefinition as WfModel
 
         session = self._sf()
@@ -170,7 +168,7 @@ class WorkflowEngine:
 
             run_id = str(uuid4())
             ctx = context or {}
-            t0 = datetime.now(timezone.utc)
+            t0 = datetime.now(UTC)
 
             run = WorkflowRun(
                 id=run_id, workflow_id=wf.id, workflow_name=wf.name,
@@ -187,8 +185,8 @@ class WorkflowEngine:
 
             if not all_pass:
                 run.status = "skipped"
-                run.completed_at = datetime.now(timezone.utc)
-                run.duration_ms = (datetime.now(timezone.utc) - t0).total_seconds() * 1000
+                run.completed_at = datetime.now(UTC)
+                run.duration_ms = (datetime.now(UTC) - t0).total_seconds() * 1000
                 await session.flush()
                 return run
 
@@ -202,8 +200,8 @@ class WorkflowEngine:
             results = await self.execute_actions(wf.actions or [], ctx)
             run.action_results = results
             run.status = "completed"
-            run.completed_at = datetime.now(timezone.utc)
-            run.duration_ms = (datetime.now(timezone.utc) - t0).total_seconds() * 1000
+            run.completed_at = datetime.now(UTC)
+            run.duration_ms = (datetime.now(UTC) - t0).total_seconds() * 1000
 
             await session.commit()
             return run

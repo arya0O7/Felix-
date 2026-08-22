@@ -1,10 +1,9 @@
 """Integration tests for MissionControlEngine."""
 
-import pytest
 
 from app.events.bus import EventBus
-from app.shared.contracts.mission_control import AlertSeverity
 from app.mission_control.engine import MissionControlEngine
+from app.shared.contracts.mission_control import AlertSeverity
 
 
 def test_mission_control_engine_flow():

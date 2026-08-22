@@ -1,13 +1,15 @@
 """Unit tests for SimulationClock and UTC enforcement."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 import pytest
-from app.backtest_engine.clock import SimulationClock, LookAheadViolationError
+
+from app.backtest_engine.clock import SimulationClock
 
 
 def test_clock_init_utc_required():
     """Verify SimulationClock requires UTC-aware datetime."""
-    now_utc = datetime.now(timezone.utc)
+    now_utc = datetime.now(UTC)
     clock = SimulationClock(now_utc)
     assert clock.now == now_utc
 
@@ -18,7 +20,7 @@ def test_clock_init_utc_required():
 
 def test_clock_advance_to():
     """Verify advancing clock forward work and backward throws ValueError."""
-    t0 = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
+    t0 = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
     t1 = t0 + timedelta(hours=1)
     clock = SimulationClock(t0)
 

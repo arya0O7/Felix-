@@ -1,6 +1,6 @@
 """Tests for EvidenceEventPublisher and Handlers."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -30,7 +30,7 @@ async def test_evidence_event_handler():
 
     bus.subscribe(DomainEventType.EVIDENCE_UPDATED, _on_event)
 
-    ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+    ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
     bos = BOSResult(detected=True, direction="Bullish", price=1990.0, timestamp=ts)
     struct = StructureAnalysis(
         symbol="XAUUSD",

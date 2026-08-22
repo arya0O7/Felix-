@@ -4,8 +4,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import WorkspaceManager from "./WorkspaceManager";
 import KronosHeaderBadge from "./KronosHeaderBadge";
-
-type Page = "dashboard" | "knowledge-graph" | "broker" | "copilot";
+import type { Page } from "../../store/hermesStore";
 
 interface Props {
   children: ReactNode;

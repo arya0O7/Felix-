@@ -8,7 +8,6 @@ from typing import Any
 from app.broker.adapters.mt5 import XMMT5Adapter
 from app.broker.contracts.broker import (
     BrokerAccountInfo,
-    BrokerConfig,
     BrokerHealth,
     BrokerMetrics,
     BrokerOrderRequest,

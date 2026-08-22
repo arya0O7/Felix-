@@ -1,7 +1,8 @@
 """Operations Analyst — monitors platform health, metrics, broker connectivity."""
 
 from __future__ import annotations
-from app.agents.base import BaseAgent, AgentContext, AgentResponse
+
+from app.agents.base import AgentContext, AgentResponse, BaseAgent
 
 
 class OperationsAnalystAgent(BaseAgent):

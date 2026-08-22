@@ -1,6 +1,6 @@
 """Tests for ScenarioLifecycleManager."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.scenarios.lifecycle import ScenarioLifecycleManager
 from app.shared.contracts.scenario import ScenarioItem, ScenarioStatus, ScenarioType
@@ -20,7 +20,7 @@ class TestScenarioLifecycleManager:
             confidence=80,
             expected_move_percent=1.5,
             expected_duration="2 hours",
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
         )
 
         active = mgr.transition(item, ScenarioStatus.ACTIVE, "Activated by engine")

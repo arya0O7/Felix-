@@ -9,7 +9,7 @@ import csv
 import io
 import logging
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -54,7 +54,7 @@ class DatasetManager:
                     # Try parsing standard ISO formats
                     ts = datetime.fromisoformat(ts.replace("Z", "+00:00"))
                 if ts.tzinfo is None:
-                    ts = ts.replace(tzinfo=timezone.utc)
+                    ts = ts.replace(tzinfo=UTC)
 
                 c = Candle(
                     symbol=request.symbol,

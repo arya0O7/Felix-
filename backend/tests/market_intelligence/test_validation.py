@@ -1,6 +1,7 @@
 """Tests for Market Intelligence Validation Engine."""
 
 import pytest
+
 from app.market_intelligence.validation import ValidationEngine
 
 

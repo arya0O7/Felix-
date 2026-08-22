@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.market_structure.analyzer import StructureAnalyzer
 from app.market_structure.bos import BOSDetector

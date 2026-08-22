@@ -1,6 +1,6 @@
 """Tests for EvidenceWeightingEngine."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.evidence.weighting import EvidenceWeightingEngine
 from app.shared.contracts.evidence import EvidenceItem
@@ -9,7 +9,7 @@ from app.shared.contracts.evidence import EvidenceItem
 class TestEvidenceWeightingEngine:
     def test_item_normalization(self):
         engine = EvidenceWeightingEngine()
-        ts = datetime.now(timezone.utc)
+        ts = datetime.now(UTC)
 
         raw_item = EvidenceItem(
             id="e1",

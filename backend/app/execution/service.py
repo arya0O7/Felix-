@@ -8,11 +8,13 @@ from __future__ import annotations
 import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.events.bus import EventBus
+from app.execution.adapters.base import BaseBrokerAdapter
+from app.execution.engine import ExecutionEngine
+from app.execution.repository import ExecutionRepository
 from app.shared.contracts.execution import (
     BrokerAccountStatus,
     ExecutionMetrics,
@@ -20,9 +22,6 @@ from app.shared.contracts.execution import (
     ExecutionPosition,
     ResyncResponse,
 )
-from app.execution.adapters.base import BaseBrokerAdapter
-from app.execution.engine import ExecutionEngine
-from app.execution.repository import ExecutionRepository
 
 logger = logging.getLogger(__name__)
 
@@ -45,8 +44,11 @@ class ExecutionService:
     async def _repository(self) -> AsyncIterator[ExecutionRepository]:
         """Create a repository bound to one operation's database session."""
         if self._session_factory is None:
+            # Graceful degradation: reuse a single session-less repository so
+            # orders stay available in memory without a database (dev/test).
             if self._repository_instance is None:
-                raise RuntimeError("ExecutionService requires a session factory")
+                logger.info("ExecutionService running without a session factory; using in-memory repository")
+                self._repository_instance = ExecutionRepository()
             yield self._repository_instance
             return
         async with self._session_factory() as session:

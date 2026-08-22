@@ -6,11 +6,17 @@ user RBAC management, operational reporting, and dashboard aggregation.
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from typing import Any
 
+from app.core.tasks import spawn_background_task
 from app.events.bus import Event, EventBus
+from app.mission_control.alerts import AlertCenter
+from app.mission_control.config_manager import ConfigurationCenter
+from app.mission_control.dashboard import DashboardManager
+from app.mission_control.health import SystemHealthMonitor
+from app.mission_control.reporting import ReportingEngine
+from app.mission_control.users import UserManager
 from app.shared.contracts.events import DomainEventType
 from app.shared.contracts.mission_control import (
     AlertSeverity,
@@ -19,15 +25,7 @@ from app.shared.contracts.mission_control import (
     ReportItem,
     SystemAlert,
     SystemHealthStatus,
-    UserItem,
-    UserRole,
 )
-from app.mission_control.alerts import AlertCenter
-from app.mission_control.config_manager import ConfigurationCenter
-from app.mission_control.dashboard import DashboardManager
-from app.mission_control.health import SystemHealthMonitor
-from app.mission_control.reporting import ReportingEngine
-from app.mission_control.users import UserManager
 
 logger = logging.getLogger(__name__)
 
@@ -93,8 +91,4 @@ class MissionControlEngine:
         if not self.event_bus:
             return
         event = Event(event_type=event_type, payload=payload)
-        try:
-            loop = asyncio.get_running_loop()
-            loop.create_task(self.event_bus.publish(event))
-        except RuntimeError:
-            pass
+        spawn_background_task(self.event_bus.publish(event))

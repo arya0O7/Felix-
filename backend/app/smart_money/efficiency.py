@@ -1,6 +1,6 @@
 """Market Efficiency Analyzer — Efficiency Score & Market Regime Classification.
 
-Measures price delivery efficiency (0–100) and classifies market state into:
+Measures price delivery efficiency (0-100) and classifies market state into:
   - Clean Trend
   - Choppy Market
   - Compression
@@ -10,7 +10,7 @@ Measures price delivery efficiency (0–100) and classifies market state into:
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.shared.contracts.candle import Candle
 from app.shared.contracts.smart_money import MarketEfficiency

@@ -1,8 +1,9 @@
 """Tests for Workflow Engine — conditions, actions, triggers, execution."""
 
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+
 from app.workflows.engine import WorkflowEngine
 
 
@@ -89,7 +90,6 @@ class TestActionExecution:
         assert result["status"] == "generated"
 
     async def test_ai_action(self, engine):
-        from app.ai.platform import get_ai_platform
         result = await engine._execute_ai_action({"prompt": "test", "workflow": "copilot"})
         assert result["status"] == "completed"
 

@@ -1,6 +1,6 @@
 """Tests for EvidenceRegistry."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.evidence.registry import EvidenceRegistry
 from app.shared.contracts.evidence import EvidenceItem
@@ -16,7 +16,7 @@ def _make_item(ev_id: str, name: str) -> EvidenceItem:
         confidence=90,
         weight=0.30,
         reason="Test evidence reason",
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
         timeframe="M15",
     )
 

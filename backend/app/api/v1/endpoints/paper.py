@@ -15,13 +15,12 @@ trade journals, performance metrics, and feature flags:
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.paper.service import PaperTradingService
 from app.shared.contracts.paper import (
     FeatureFlag,
     FeatureFlagListResponse,
@@ -31,7 +30,6 @@ from app.shared.contracts.paper import (
     TradeJournalListResponse,
     VirtualAccount,
 )
-from app.paper.service import PaperTradingService
 
 logger = logging.getLogger(__name__)
 

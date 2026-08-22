@@ -1,6 +1,6 @@
 """Tests for SupplyDemandDetector."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.shared.contracts.candle import Candle
 from app.smart_money.supply_demand import SupplyDemandDetector
@@ -23,7 +23,7 @@ def _make_candle(
 class TestSupplyDemandDetector:
     def test_detect_demand_zone(self):
         detector = SupplyDemandDetector()
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         t1 = base + timedelta(minutes=15)
         t2 = base + timedelta(minutes=30)
 

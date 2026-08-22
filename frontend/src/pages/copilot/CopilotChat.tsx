@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 
+import { authFetch } from "../../lib/http";
+
 interface Message {
   role: "user" | "assistant";
   content: string;
@@ -45,7 +47,7 @@ export default function CopilotChat() {
     setLoading(true);
 
     try {
-      const res = await fetch(`${COPILOT_API}/chat`, {
+      const res = await authFetch(`${COPILOT_API}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: msg, conversation_id: convId }),
@@ -57,7 +59,7 @@ export default function CopilotChat() {
         {
           role: "assistant",
           content: data.message,
-          sources: data.sources?.map((s: any) => s.type) || [],
+          sources: data.sources?.map((s: { type: string }) => s.type) || [],
           suggestions: data.suggestions || [],
           tool: data.tool_used,
           timestamp: new Date().toISOString(),

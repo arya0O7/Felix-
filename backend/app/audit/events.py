@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import logging
 
+from app.audit.service import AuditService
 from app.events.bus import Event, EventBus
 from app.shared.contracts.events import DomainEventType
-from app.audit.service import AuditService
 
 logger = logging.getLogger(__name__)
 

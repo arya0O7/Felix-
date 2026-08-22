@@ -7,7 +7,7 @@ Follows the same async SQLAlchemy pattern as other Hermes X repositories.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -46,7 +46,7 @@ class KnowledgeGraphRepository:
         properties: dict | None = None,
     ) -> GraphNode:
         """Insert or update a graph node."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         stmt = select(GraphNodeModel).where(GraphNodeModel.id == node_id)
         res = await self.session.execute(stmt)
         existing = res.scalar_one_or_none()
@@ -97,7 +97,7 @@ class KnowledgeGraphRepository:
 
     def _get_fallback_nodes(self) -> list[GraphNode]:
         """Pre-seeded fallback graph nodes for Hermes X system architecture."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         return [
             GraphNode(id="inst_xauusd", node_type="instrument", label="XAUUSD (Gold)", domain="market_data", properties={"symbol": "XAUUSD", "asset_class": "Commodities"}, created_at=now, updated_at=now),
             GraphNode(id="inst_btcusd", node_type="instrument", label="BTCUSD (Bitcoin)", domain="market_data", properties={"symbol": "BTCUSD", "asset_class": "Crypto"}, created_at=now, updated_at=now),
@@ -154,7 +154,7 @@ class KnowledgeGraphRepository:
             return False
 
         model.is_active = False
-        model.updated_at = datetime.now(timezone.utc)
+        model.updated_at = datetime.now(UTC)
 
         # Soft-delete all relationships involving this node
         rel_stmt = (
@@ -196,7 +196,7 @@ class KnowledgeGraphRepository:
         properties: dict | None = None,
     ) -> GraphRelationship:
         """Create a new relationship and record history."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         # Check for existing active relationship
         stmt = select(GraphRelationshipModel).where(
@@ -256,7 +256,7 @@ class KnowledgeGraphRepository:
 
     def _get_fallback_relationships(self, node_id: str) -> list[GraphRelationship]:
         """Pre-seeded fallback graph relationships."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         all_rels = [
             GraphRelationship(id="rel_1", source_node_id="inst_xauusd", target_node_id="bos_xauusd", relationship_type="HAS_STRUCTURE", weight=0.95, properties={}, created_at=now, is_active=True),
             GraphRelationship(id="rel_2", source_node_id="bos_xauusd", target_node_id="ob_xauusd", relationship_type="CONFIRMS_OB", weight=0.90, properties={}, created_at=now, is_active=True),
@@ -377,7 +377,7 @@ class KnowledgeGraphRepository:
 
     async def set_metadata(self, key: str, value: dict) -> GraphMetadata:
         """Set a metadata entry (upsert)."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         stmt = select(GraphMetadataModel).where(GraphMetadataModel.key == key)
         res = await self.session.execute(stmt)
         existing = res.scalar_one_or_none()
@@ -458,7 +458,7 @@ class KnowledgeGraphRepository:
             action=action,
             properties_snapshot=properties,
             weight=weight,
-            changed_at=datetime.now(timezone.utc),
+            changed_at=datetime.now(UTC),
         )
         self.session.add(history)
 

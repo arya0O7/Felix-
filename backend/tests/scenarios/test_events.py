@@ -1,6 +1,6 @@
 """Tests for ScenarioEventPublisher and ScenarioEventHandler."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -30,7 +30,7 @@ async def test_scenario_event_handler():
 
     bus.subscribe(DomainEventType.SCENARIO_UPDATED, _on_event)
 
-    ts = datetime.now(timezone.utc)
+    ts = datetime.now(UTC)
     e1 = EvidenceItem(
         id="e1",
         category="MarketStructure",

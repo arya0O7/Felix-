@@ -2,11 +2,13 @@
 
 import { useHermesStore } from "../../store/hermesStore";
 
+type ChartType = "candle" | "line" | "area" | "heikin_ashi";
+
 interface Props {
   mode: "canvas" | "tv";
   onModeChange: (m: "canvas" | "tv") => void;
-  chartType: string;
-  onChartTypeChange: (t: any) => void;
+  chartType: ChartType;
+  onChartTypeChange: (t: ChartType) => void;
   timeframe: string;
   onTimeframeChange: (t: string) => void;
   overlays: Record<string, boolean>;
@@ -14,7 +16,7 @@ interface Props {
   symbol: string;
 }
 
-const CHART_TYPES = [
+const CHART_TYPES: { id: ChartType; label: string }[] = [
   { id: "candle", label: "Candlestick" },
   { id: "line", label: "Line" },
   { id: "area", label: "Area" },

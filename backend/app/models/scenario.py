@@ -5,7 +5,7 @@ Stores scenarios, timeline state transition history, and conflict resolutions.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import JSON, DateTime, Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
@@ -34,7 +34,7 @@ class ScenarioModel(Base):
     risk_level: Mapped[str] = mapped_column(String(32), nullable=False)
     timestamp: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
         index=True,
     )
 
@@ -56,7 +56,7 @@ class ScenarioTimelineModel(Base):
     reason: Mapped[str] = mapped_column(String(256), nullable=False)
     timestamp: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
         index=True,
     )
 
@@ -75,6 +75,6 @@ class ScenarioConflictModel(Base):
     preference_rationale: Mapped[str] = mapped_column(String(512), nullable=False)
     timestamp: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
         index=True,
     )

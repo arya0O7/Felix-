@@ -2,8 +2,6 @@
 
 import pytest
 
-from app.shared.contracts.digital_twin import DigitalTwinRunConfig
-from app.shared.contracts.strategy import PositionSizingConfig, StrategyItem, StrategyType
 from app.digital_twin.modes import (
     GapSimulator,
     HistoricalReplaySimulator,
@@ -11,6 +9,12 @@ from app.digital_twin.modes import (
     MonteCarloSimulator,
     SlippageSimulator,
     VolatilityStressSimulator,
+)
+from app.shared.contracts.digital_twin import DigitalTwinRunConfig
+from app.shared.contracts.strategy import (
+    PositionSizingConfig,
+    StrategyItem,
+    StrategyType,
 )
 
 

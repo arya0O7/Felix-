@@ -1,6 +1,6 @@
 """Tests for MarketRegimeClassifier."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.market_context.regime import MarketRegimeClassifier
 from app.shared.contracts.candle import Candle
@@ -27,7 +27,7 @@ def _make_candle(ts: datetime, close: float) -> Candle:
 class TestMarketRegimeClassifier:
     def test_classify_strong_trend(self):
         classifier = MarketRegimeClassifier()
-        ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         candles = [_make_candle(ts, 2000.0)]
 
         bos = BOSResult(
@@ -52,7 +52,7 @@ class TestMarketRegimeClassifier:
 
     def test_classify_reversal(self):
         classifier = MarketRegimeClassifier()
-        ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         candles = [_make_candle(ts, 2000.0)]
 
         choch = CHoCHResult(

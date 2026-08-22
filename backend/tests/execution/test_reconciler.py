@@ -2,9 +2,9 @@
 
 import pytest
 
-from app.shared.contracts.execution import ExecutionOrder
 from app.execution.adapters.mt5 import MT5Adapter
 from app.execution.position_reconciler import PositionReconciler
+from app.shared.contracts.execution import ExecutionOrder
 
 
 @pytest.mark.asyncio

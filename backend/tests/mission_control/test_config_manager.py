@@ -1,6 +1,5 @@
 """Unit tests for ConfigurationCenter."""
 
-import pytest
 
 from app.mission_control.config_manager import ConfigurationCenter
 

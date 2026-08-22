@@ -1,6 +1,6 @@
 """Tests for Market Context REST API Endpoints."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock
 
 import pytest
@@ -22,13 +22,13 @@ from app.shared.contracts.context import (
 
 
 @pytest.fixture
-def client():
-    return TestClient(app)
+def client(auth_headers):
+    return TestClient(app, headers=auth_headers)
 
 
 @pytest.fixture
 def sample_context():
-    ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+    ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
     summary = MarketContextSummary(
         regime="Strong Trend",
         confidence=90,

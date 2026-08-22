@@ -1,13 +1,13 @@
 """Tests for SmartMoneyEngine."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.shared.contracts.candle import Candle
 from app.smart_money.engine import SmartMoneyEngine
 
 
 def _make_candles(count: int = 10) -> list[Candle]:
-    base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+    base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
     return [
         Candle(
             symbol="XAUUSD",

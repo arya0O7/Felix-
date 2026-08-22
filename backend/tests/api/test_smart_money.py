@@ -1,6 +1,6 @@
 """Tests for Smart Money REST API endpoints."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -47,7 +47,7 @@ async def mock_sm_service():
         supply_demand=[],
         premium_discount=sample_pd,
         market_efficiency=sample_eff,
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
     )
 
     empty_liq = {"buy_side": [], "sell_side": [], "latest_sweep": None}
@@ -69,10 +69,12 @@ async def _mock_get_db():
 
 
 @pytest_asyncio.fixture
-async def api_client(mock_sm_service):
+async def api_client(mock_sm_service, auth_headers):
     app.dependency_overrides[get_db] = _mock_get_db
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+    async with AsyncClient(
+        transport=transport, base_url="http://test", headers=auth_headers
+    ) as ac:
         yield ac
     app.dependency_overrides.clear()
 

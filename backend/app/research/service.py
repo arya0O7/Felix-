@@ -11,6 +11,8 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.events.bus import EventBus
+from app.research.engine import ResearchEngine
+from app.research.repository import ResearchRepository
 from app.shared.contracts.research import (
     AIObservation,
     BenchmarkComparison,
@@ -19,8 +21,6 @@ from app.shared.contracts.research import (
     PromotionStage,
     ResearchExperiment,
 )
-from app.research.engine import ResearchEngine
-from app.research.repository import ResearchRepository
 
 logger = logging.getLogger(__name__)
 

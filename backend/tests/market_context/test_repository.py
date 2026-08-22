@@ -1,6 +1,6 @@
 """Tests for MarketContextRepository using SQLite in-memory database."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 import pytest_asyncio
@@ -45,7 +45,7 @@ async def repo(session: AsyncSession):
 async def test_save_and_get_snapshot(
     session: AsyncSession, repo: MarketContextRepository
 ):
-    ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+    ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
     engine = MarketContextEngine()
     candle = Candle(
         symbol="XAUUSD",

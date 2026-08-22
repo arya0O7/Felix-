@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -106,7 +106,7 @@ class MarketIntelligenceService:
                 currency=record.get("currency", "USD"),
                 event_name=record.get("event_name", ""),
                 event_time=datetime.fromisoformat(
-                    record.get("event_time", datetime.now(timezone.utc).isoformat())
+                    record.get("event_time", datetime.now(UTC).isoformat())
                 ),
                 impact_level=record.get("impact_level", "medium"),
                 previous=record.get("previous_value"),
@@ -128,7 +128,7 @@ class MarketIntelligenceService:
                 reason=record.get("reason"),
             )
         elif record_type == "volatility":
-            ts_str = record.get("timestamp", datetime.now(timezone.utc).isoformat())
+            ts_str = record.get("timestamp", datetime.now(UTC).isoformat())
             await repo.save_volatility_index(
                 source_id=source_id,
                 symbol=record.get("symbol", ""),

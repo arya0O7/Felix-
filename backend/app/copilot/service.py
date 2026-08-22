@@ -1,11 +1,9 @@
 """Copilot Service — facade for engine."""
 
 from __future__ import annotations
-from typing import Any
 
 from app.copilot.contracts import ChatRequest, ChatResponse
 from app.copilot.engine import CopilotEngine
-
 
 _copilot: CopilotEngine | None = None
 

@@ -3,8 +3,7 @@
 SQLAlchemy models for persisting risk policies, committee votes, and final approvals.
 """
 
-from datetime import datetime, timezone
-from typing import Any
+from datetime import UTC, datetime
 
 from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -19,7 +18,7 @@ class RiskPolicyTable(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
-    
+
     max_daily_loss_pct: Mapped[float] = mapped_column(Float, default=2.0)
     max_weekly_loss_pct: Mapped[float] = mapped_column(Float, default=5.0)
     max_monthly_loss_pct: Mapped[float] = mapped_column(Float, default=10.0)
@@ -34,7 +33,7 @@ class RiskPolicyTable(Base):
     news_blackout_minutes_after: Mapped[int] = mapped_column(Integer, default=30)
 
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime, default=lambda: datetime.now(timezone.utc)
+        DateTime, default=lambda: datetime.now(UTC)
     )
 
 
@@ -47,16 +46,16 @@ class RiskApprovalTable(Base):
     trade_candidate_id: Mapped[str] = mapped_column(String, index=True)
     symbol: Mapped[str] = mapped_column(String, index=True)
     status: Mapped[str] = mapped_column(String, index=True)  # APPROVED, REJECTED, CONDITIONAL
-    
+
     overall_risk_score: Mapped[float] = mapped_column(Float)
     approved_position_size: Mapped[float] = mapped_column(Float)
     maximum_allowed_risk: Mapped[float] = mapped_column(Float)
-    
+
     conditions: Mapped[list[str]] = mapped_column(JSON)
     summary: Mapped[str] = mapped_column(Text)
-    
+
     timestamp: Mapped[datetime] = mapped_column(
-        DateTime, default=lambda: datetime.now(timezone.utc), index=True
+        DateTime, default=lambda: datetime.now(UTC), index=True
     )
 
     # Relationship to individual committee votes
@@ -74,7 +73,7 @@ class CommitteeVoteTable(Base):
     approval_id: Mapped[str] = mapped_column(
         String, ForeignKey("risk_approvals.approval_id", ondelete="CASCADE"), index=True
     )
-    
+
     committee: Mapped[str] = mapped_column(String, index=True)  # Volatility, Drawdown, etc.
     vote: Mapped[str] = mapped_column(String, index=True)       # PASS, FAIL, VETO
     score: Mapped[float] = mapped_column(Float)

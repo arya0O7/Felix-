@@ -17,13 +17,11 @@ from __future__ import annotations
 
 import contextvars
 import logging
-from datetime import datetime
 
 from app.events.bus import EventBus
 from app.market_data.connection_manager import ConnectionManager
 from app.market_data.events import MarketDataEventPublisher
 from app.market_data.historical import HistoricalDownloader
-from app.market_data.normalizer import normalize_candles
 from app.market_data.providers.base import BaseProvider
 from app.market_data.repository import CandleRepository
 from app.market_data.schemas import (

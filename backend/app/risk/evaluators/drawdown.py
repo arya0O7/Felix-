@@ -29,7 +29,7 @@ class DrawdownRiskEvaluator(BaseRiskEvaluator):
         execution: ExecutionState,
         policy: RiskPolicyConfig,
     ) -> CommitteeVote:
-        
+
         if account.daily_drawdown_pct >= policy.max_daily_loss_pct:
             return CommitteeVote(
                 committee=self.name,
@@ -37,7 +37,7 @@ class DrawdownRiskEvaluator(BaseRiskEvaluator):
                 score=0.0,
                 reason=f"Maximum daily drawdown reached ({account.daily_drawdown_pct}% / {policy.max_daily_loss_pct}%)",
             )
-            
+
         if account.weekly_drawdown_pct >= policy.max_weekly_loss_pct:
             return CommitteeVote(
                 committee=self.name,
@@ -45,7 +45,7 @@ class DrawdownRiskEvaluator(BaseRiskEvaluator):
                 score=0.0,
                 reason=f"Maximum weekly drawdown reached ({account.weekly_drawdown_pct}% / {policy.max_weekly_loss_pct}%)",
             )
-            
+
         if account.monthly_drawdown_pct >= policy.max_monthly_loss_pct:
             return CommitteeVote(
                 committee=self.name,
@@ -53,7 +53,7 @@ class DrawdownRiskEvaluator(BaseRiskEvaluator):
                 score=0.0,
                 reason=f"Maximum monthly drawdown reached ({account.monthly_drawdown_pct}% / {policy.max_monthly_loss_pct}%)",
             )
-            
+
         return CommitteeVote(
             committee=self.name,
             vote=CommitteeVoteResult.PASS,

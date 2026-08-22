@@ -5,6 +5,7 @@ Change of Character (CHoCH), and structure analysis snapshots.
 """
 
 from datetime import datetime
+
 from sqlalchemy import Boolean, DateTime, Float, Index, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 

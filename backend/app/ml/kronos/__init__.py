@@ -9,9 +9,9 @@ from app.ml.kronos.service import (
 )
 
 __all__ = [
-    "KronosPredictor",
     "KLineToken",
     "KronosForecast",
     "KronosModelService",
+    "KronosPredictor",
     "get_kronos_service",
 ]

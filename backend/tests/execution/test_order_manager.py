@@ -1,9 +1,8 @@
 """Unit tests for ExecutionOrderManager."""
 
-import pytest
 
-from app.shared.contracts.execution import ExecutionOrder
 from app.execution.order_manager import ExecutionOrderManager
+from app.shared.contracts.execution import ExecutionOrder
 
 
 def test_idempotency_and_duplicate_prevention():

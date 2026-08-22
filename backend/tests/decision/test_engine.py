@@ -1,6 +1,6 @@
 """Tests for DecisionEngine."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.decision.engine import DecisionEngine
 from app.shared.contracts.decision import DecisionState
@@ -21,7 +21,7 @@ from app.shared.contracts.scenario import (
 class TestDecisionEngine:
     def test_evaluate_facts_and_query_active(self):
         engine = DecisionEngine()
-        ts = datetime.now(timezone.utc)
+        ts = datetime.now(UTC)
 
         scenario = ScenarioItem(
             id="s1",

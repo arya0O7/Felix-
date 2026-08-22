@@ -8,11 +8,10 @@ Server name may contain spaces (e.g., "XMGlobal-MT5 2").
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import os
-import time
-from datetime import datetime, timedelta, timezone
-from typing import Any
+from datetime import UTC, datetime, timedelta
 
 from app.broker.connection_manager import ConnectionManager, ConnectionState
 from app.broker.contracts.broker import (
@@ -27,6 +26,7 @@ from app.broker.contracts.broker import (
     BrokerTick,
 )
 from app.broker.events import BrokerEventPublisher
+from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -65,18 +65,31 @@ class XMMT5Adapter:
     # --- Configuration ---
 
     def load_config_from_env(self) -> BrokerConfig:
-        """Load broker config from environment variables.
+        """Load broker config from application settings / environment.
 
-        Reads MT5_LOGIN, MT5_PASSWORD, MT5_SERVER from env.
-        Fails startup with clear message if any required value is missing.
+        Prefers HERMES_-prefixed settings (HERMES_MT5_LOGIN, ...) so that
+        backend/.env works; falls back to unprefixed MT5_* process env vars
+        for backwards compatibility. Fails startup with a clear message if
+        any required value is missing.
         """
-        login_str = os.environ.get("MT5_LOGIN", "").strip()
-        password = os.environ.get("MT5_PASSWORD", "")
-        server = os.environ.get("MT5_SERVER", "").strip()
-        path = os.environ.get("MT5_PATH")
-        timeout_str = os.environ.get("MT5_TIMEOUT", "60000")
-        reconnect_str = os.environ.get("MT5_RECONNECT_INTERVAL", "5000")
-        mode = os.environ.get("BROKER_MODE", "demo")
+        settings = get_settings()
+
+        def resolve(prefixed: str, unprefixed: str) -> str:
+            return str(getattr(settings, prefixed, "") or "").strip() or os.environ.get(unprefixed, "").strip()
+
+        login_str = resolve("mt5_login", "MT5_LOGIN")
+        password = getattr(settings, "mt5_password", "") or os.environ.get("MT5_PASSWORD", "")
+        server = resolve("mt5_server", "MT5_SERVER")
+        path = getattr(settings, "mt5_path", None) or os.environ.get("MT5_PATH")
+        timeout_setting = getattr(settings, "mt5_timeout_ms", None)
+        timeout_str = str(timeout_setting) if timeout_setting is not None else os.environ.get("MT5_TIMEOUT", "60000")
+        reconnect_setting = getattr(settings, "mt5_reconnect_interval_ms", None)
+        reconnect_str = (
+            str(reconnect_setting)
+            if reconnect_setting is not None
+            else os.environ.get("MT5_RECONNECT_INTERVAL", "5000")
+        )
+        mode = str(getattr(settings, "broker_mode", "") or "") or os.environ.get("BROKER_MODE", "demo")
 
         errors = []
         if not login_str:
@@ -87,7 +100,7 @@ class XMMT5Adapter:
             errors.append("MT5_SERVER missing")
 
         try:
-            login = int(login_str)
+            int(login_str)
         except (ValueError, TypeError):
             errors.append(f"MT5_LOGIN invalid: {login_str!r}")
 
@@ -144,10 +157,8 @@ class XMMT5Adapter:
         """Disconnect from MT5."""
         self.conn.stop_reconnect()
         if MT5_AVAILABLE and self._mt5_initialized:
-            try:
+            with contextlib.suppress(Exception):
                 mt5.shutdown()
-            except Exception:
-                pass
         self.conn.set_state(ConnectionState.DISCONNECTED)
         self._mt5_initialized = False
         await self._pub.publish_disconnected("shutdown")
@@ -266,7 +277,7 @@ class XMMT5Adapter:
                     ask=float(tick.ask),
                     last=float(tick.last),
                     volume=float(tick.volume or 0),
-                    timestamp=datetime.fromtimestamp(tick.time, tz=timezone.utc) if tick.time else datetime.now(timezone.utc),
+                    timestamp=datetime.fromtimestamp(tick.time, tz=UTC) if tick.time else datetime.now(UTC),
                 )
                 self._last_tick[symbol] = bt
                 self._tick_count += 1
@@ -283,7 +294,7 @@ class XMMT5Adapter:
         bt = BrokerTick(
             symbol=symbol, bid=round(bid, 5), ask=round(ask, 5),
             last=round(bid, 5), volume=random.randint(50, 500),
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
         )
         self._last_tick[symbol] = bt
         self._tick_count += 1
@@ -296,7 +307,7 @@ class XMMT5Adapter:
                        "BTCUSD": 117000, "US30": 44000, "AUDUSD": 0.65, "USDCAD": 1.36}
         base = base_prices.get(symbol, 100.0)
         candles = []
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         for i in range(count):
             t = now - timedelta(minutes=(count - i) * timeframe)
             drift = (random.random() - 0.48) * (base * 0.002)
@@ -331,7 +342,7 @@ class XMMT5Adapter:
 
         return [
             {"symbol": symbol, "timeframe": str(timeframe),
-             "timestamp": datetime.fromtimestamp(r.time, tz=timezone.utc).isoformat(),
+             "timestamp": datetime.fromtimestamp(r.time, tz=UTC).isoformat(),
              "open": r.open, "high": r.high, "low": r.low, "close": r.close,
              "volume": int(r.tick_volume) if hasattr(r, "tick_volume") and r.tick_volume else 0}
             for r in rates
@@ -365,7 +376,7 @@ class XMMT5Adapter:
                 price=request.price or 0.0, stop_loss=request.stop_loss,
                 take_profit=request.take_profit, status="rejected",
                 error=f"Unknown order type: {request.order_type}",
-                timestamp=datetime.now(timezone.utc),
+                timestamp=datetime.now(UTC),
             )
 
         price = request.price or 0.0
@@ -402,7 +413,7 @@ class XMMT5Adapter:
                 order_type=request.order_type, volume=request.volume,
                 price=price, stop_loss=request.stop_loss,
                 take_profit=request.take_profit, status="failed",
-                error="MT5 returned None", timestamp=datetime.now(timezone.utc),
+                error="MT5 returned None", timestamp=datetime.now(UTC),
             )
 
         if result.retcode != mt5.TRADE_RETCODE_DONE:
@@ -413,7 +424,7 @@ class XMMT5Adapter:
                 price=price, stop_loss=request.stop_loss,
                 take_profit=request.take_profit, status="rejected",
                 error=str(result.retcode),
-                timestamp=datetime.now(timezone.utc),
+                timestamp=datetime.now(UTC),
             )
 
         self._successful_orders += 1
@@ -427,7 +438,7 @@ class XMMT5Adapter:
             stop_loss=request.stop_loss,
             take_profit=request.take_profit,
             status="filled",
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
         )
         await self._pub.publish_order_filled(order_result.model_dump())
         return order_result
@@ -444,7 +455,7 @@ class XMMT5Adapter:
             volume=request.volume,
             price=request.price or 100.0,
             stop_loss=request.stop_loss, take_profit=request.take_profit,
-            status="filled", timestamp=datetime.now(timezone.utc),
+            status="filled", timestamp=datetime.now(UTC),
         )
 
     async def cancel_order(self, ticket: int) -> bool:
@@ -488,7 +499,7 @@ class XMMT5Adapter:
                         profit=float(p.profit),
                         swap=float(p.swap) if hasattr(p, "swap") and p.swap else 0.0,
                         commission=float(p.commission) if hasattr(p, "commission") and p.commission else 0.0,
-                        open_time=datetime.fromtimestamp(p.time, tz=timezone.utc) if p.time else datetime.now(timezone.utc),
+                        open_time=datetime.fromtimestamp(p.time, tz=UTC) if p.time else datetime.now(UTC),
                         comment=p.comment or "",
                         magic=p.magic or 0,
                     )
@@ -519,7 +530,7 @@ class XMMT5Adapter:
             successful_orders=self._successful_orders,
             failed_orders=self._failed_orders,
             tick_count=self._tick_count,
-            last_tick_at=datetime.now(timezone.utc) if self._tick_count > 0 else None,
+            last_tick_at=datetime.now(UTC) if self._tick_count > 0 else None,
         )
 
     async def resync(self) -> dict:

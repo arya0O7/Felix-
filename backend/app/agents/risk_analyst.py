@@ -1,8 +1,8 @@
 """Risk Analyst — explains risk decisions, drawdown, exposure, rejections."""
 
 from __future__ import annotations
-from typing import Any
-from app.agents.base import BaseAgent, AgentContext, AgentResponse
+
+from app.agents.base import AgentContext, AgentResponse, BaseAgent
 
 
 class RiskAnalystAgent(BaseAgent):
@@ -25,7 +25,7 @@ class RiskAnalystAgent(BaseAgent):
             details["risk"] = data
             all_tools.append("risk_status")
         except Exception as e:
-            return AgentResponse(agent_name=self.name, summary=f"Risk systems error", error=str(e))
+            return AgentResponse(agent_name=self.name, summary="Risk systems error", error=str(e))
 
         summary = f"Risk policy active: {details.get('risk', {}).get('policy_active', 'unknown')}"
         if details.get("risk", {}).get("recent_evaluations"):

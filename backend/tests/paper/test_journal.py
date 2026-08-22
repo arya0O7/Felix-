@@ -1,9 +1,8 @@
 """Unit tests for TradeJournal."""
 
-import pytest
 
-from app.shared.contracts.paper import PaperPosition, PositionSide
 from app.paper.journal import TradeJournal
+from app.shared.contracts.paper import PaperPosition, PositionSide
 
 
 def test_trade_journal_recording():

@@ -1,16 +1,15 @@
 """Tests for market data Pydantic schemas."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
+from pydantic import ValidationError
 
 from app.market_data.schemas import (
     Candle,
     CandleQuery,
     DownloadRequest,
-    DownloadResult,
     ProviderStatus,
-    StreamSubscription,
     SymbolInfo,
 )
 
@@ -23,14 +22,14 @@ class TestCandle:
         assert sample_candle.is_valid_ohlc() is True
 
     def test_candle_frozen(self, sample_candle: Candle) -> None:
-        with pytest.raises(Exception):
+        with pytest.raises(ValidationError):
             sample_candle.symbol = "GBPUSD"  # type: ignore[misc]
 
     def test_invalid_ohlc_high_too_low(self) -> None:
         candle = Candle(
             symbol="EURUSD",
             timeframe="M15",
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
             open=1.10000,
             high=1.09900,  # Less than open
             low=1.09800,
@@ -42,7 +41,7 @@ class TestCandle:
         candle = Candle(
             symbol="EURUSD",
             timeframe="M15",
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
             open=1.10000,
             high=1.10200,
             low=1.10050,  # Greater than open
@@ -54,7 +53,7 @@ class TestCandle:
         candle = Candle(
             symbol="EURUSD",
             timeframe="M15",
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
             open=1.10000,
             high=1.10000,
             low=1.10000,
@@ -66,7 +65,7 @@ class TestCandle:
         candle = Candle(
             symbol="EURUSD",
             timeframe="M15",
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
             open=1.10000,
             high=1.10200,
             low=1.09800,
@@ -99,8 +98,8 @@ class TestDownloadRequest:
         req = DownloadRequest(
             symbol="EURUSD",
             timeframe="M15",
-            start=datetime(2024, 1, 1, tzinfo=timezone.utc),
-            end=datetime(2024, 1, 2, tzinfo=timezone.utc),
+            start=datetime(2024, 1, 1, tzinfo=UTC),
+            end=datetime(2024, 1, 2, tzinfo=UTC),
         )
         assert req.symbol == "EURUSD"
         assert req.provider == "mt5"

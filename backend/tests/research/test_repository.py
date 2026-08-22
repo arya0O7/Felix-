@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.shared.contracts.research import ResearchExperiment
 from app.research.repository import ResearchRepository
+from app.shared.contracts.research import ResearchExperiment
 
 
 @pytest.mark.asyncio

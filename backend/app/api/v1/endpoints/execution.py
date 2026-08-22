@@ -16,7 +16,9 @@ import logging
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel
+
+from app.core.security import require_permissions
+from app.execution.service import ExecutionService
 from app.shared.contracts.execution import (
     BrokerAccountStatus,
     ExecutionMetrics,
@@ -24,8 +26,6 @@ from app.shared.contracts.execution import (
     ExecutionPositionListResponse,
     ResyncResponse,
 )
-from app.execution.service import ExecutionService
-from app.core.security import require_permissions
 
 logger = logging.getLogger(__name__)
 

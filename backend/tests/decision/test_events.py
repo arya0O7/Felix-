@@ -1,6 +1,6 @@
 """Tests for DecisionEventPublisher and DecisionEventHandler."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -30,7 +30,7 @@ async def test_decision_event_handler():
 
     bus.subscribe(DomainEventType.DECISION_CREATED, _on_event)
 
-    ts = datetime.now(timezone.utc)
+    ts = datetime.now(UTC)
     scenario = ScenarioItem(
         id="s1",
         symbol="XAUUSD",

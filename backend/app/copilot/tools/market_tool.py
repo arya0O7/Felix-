@@ -1,7 +1,9 @@
 """Market Intelligence Tool — market structure, smart money, context, evidence."""
 
 from __future__ import annotations
+
 from typing import Any
+
 from app.copilot.tools.base import BaseTool
 
 

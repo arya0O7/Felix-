@@ -1,10 +1,11 @@
 """Point-in-Time Data Provider and Query Contracts."""
 
-from datetime import datetime, timezone
 from typing import Protocol
+
 from pydantic import BaseModel, ConfigDict, Field
+
+from app.backtest_engine.clock import LookAheadViolationError, ReadOnlyClock
 from app.shared.contracts.candle import Candle
-from app.backtest_engine.clock import ReadOnlyClock, LookAheadViolationError
 
 
 class PointInTimeQuery(BaseModel):

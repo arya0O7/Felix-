@@ -12,21 +12,20 @@ from app.shared.contracts.risk import (
     RiskApprovalStatus,
 )
 
-
 # --------------- Helpers ---------------
 
 def _make_candidate(**overrides):
-    defaults = dict(
-        candidate_id="test-123",
-        symbol="EURUSD",
-        timeframe="15m",
-        direction="Bullish",
-        scenario_title="Test Scenario",
-        entry_zone="Order Block 1.1000",
-        invalidation_price=1.0950,
-        target_price=1.1100,
-        risk_reward_ratio=2.0,
-    )
+    defaults = {
+        "candidate_id": "test-123",
+        "symbol": "EURUSD",
+        "timeframe": "15m",
+        "direction": "Bullish",
+        "scenario_title": "Test Scenario",
+        "entry_zone": "Order Block 1.1000",
+        "invalidation_price": 1.0950,
+        "target_price": 1.1100,
+        "risk_reward_ratio": 2.0,
+    }
     defaults.update(overrides)
     return TradeCandidate(**defaults)
 

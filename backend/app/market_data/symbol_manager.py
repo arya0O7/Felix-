@@ -12,7 +12,7 @@ code always works with our canonical SymbolInfo schema.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.market_data.providers.base import BaseProvider
 from app.market_data.schemas import SymbolInfo
@@ -52,7 +52,7 @@ class SymbolManager:
         try:
             symbols = await self._provider.get_symbols()
             self._symbols = {s.name: s for s in symbols}
-            self._last_refresh = datetime.now(timezone.utc)
+            self._last_refresh = datetime.now(UTC)
             logger.info(
                 "Symbol cache refreshed: %d symbols from '%s'",
                 len(self._symbols),
@@ -67,7 +67,7 @@ class SymbolManager:
         """Check if the symbol cache is still within TTL."""
         if self._last_refresh is None:
             return False
-        elapsed = (datetime.now(timezone.utc) - self._last_refresh).total_seconds()
+        elapsed = (datetime.now(UTC) - self._last_refresh).total_seconds()
         return elapsed < self._cache_ttl
 
     async def ensure_fresh(self) -> None:

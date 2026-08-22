@@ -3,9 +3,9 @@
 import pytest
 
 from app.events.bus import EventBus
-from app.shared.contracts.execution import ExecutionOrderStatus
 from app.execution.adapters.mt5 import MT5Adapter
 from app.execution.engine import ExecutionEngine
+from app.shared.contracts.execution import ExecutionOrderStatus
 
 
 @pytest.mark.asyncio

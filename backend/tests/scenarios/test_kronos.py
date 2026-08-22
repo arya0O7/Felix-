@@ -1,8 +1,6 @@
 """Unit tests for authentic Kronos PyTorch Foundation Model adapter."""
 
-import pytest
-from app.ml.kronos import KronosModelService, KronosPredictor, get_kronos_service
-from app.ml.kronos.service import KLineToken
+from app.ml.kronos import KronosPredictor, get_kronos_service
 from app.scenarios.generators.kronos import KronosScenarioGenerator
 
 

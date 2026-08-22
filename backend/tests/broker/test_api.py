@@ -1,9 +1,10 @@
 """Tests for Broker API endpoints."""
 
-from unittest.mock import AsyncMock, MagicMock, patch
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+
 from app.broker.contracts.broker import (
     BrokerAccountInfo,
     BrokerHealth,
@@ -21,7 +22,7 @@ def mock_svc():
         state=ConnectionState.CONNECTED,
         uptime_seconds=3600.0, reconnect_count=0,
         symbols_available=45, last_error=None,
-        connected_at=datetime.now(timezone.utc),
+        connected_at=datetime.now(UTC),
     ))
     svc.get_account = AsyncMock(return_value=BrokerAccountInfo(
         login=12345, balance=100000.0, equity=100000.0, margin=0.0,
@@ -34,7 +35,7 @@ def mock_svc():
     svc.get_metrics = MagicMock(return_value=BrokerMetrics(
         connection_state="connected", uptime_hours=1.0, reconnect_count=0,
         total_orders=10, successful_orders=9, failed_orders=1,
-        tick_count=100, last_tick_at=datetime.now(timezone.utc),
+        tick_count=100, last_tick_at=datetime.now(UTC),
     ))
     svc.connect = AsyncMock(return_value=True)
     svc.disconnect = AsyncMock(return_value=True)
@@ -45,7 +46,7 @@ def mock_svc():
         ticket=1234567, order_id="mt5_1234567", symbol="EURUSD",
         order_type="buy", volume=0.1, price=1.10500,
         stop_loss=None, take_profit=None, status="filled",
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
     ))
     svc.cancel_order = AsyncMock(return_value=True)
     set_broker_service(svc)

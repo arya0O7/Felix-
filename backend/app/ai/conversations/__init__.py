@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -17,7 +17,7 @@ class Message(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid4()))
     role: str  # "system" | "user" | "assistant" | "tool"
     content: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     metadata: dict[str, Any] = Field(default_factory=dict)
     tool_call_id: str | None = None
     tool_calls: list[dict[str, Any]] = Field(default_factory=list)
@@ -33,7 +33,7 @@ class Conversation:
         self.metadata: dict[str, Any] = {}
         self.max_tokens = max_tokens
         self.max_messages = max_messages
-        self.created_at = datetime.now(timezone.utc)
+        self.created_at = datetime.now(UTC)
 
     def add_user_message(self, content: str) -> Message:
         msg = Message(role="user", content=content)

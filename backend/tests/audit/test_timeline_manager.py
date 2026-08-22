@@ -1,6 +1,5 @@
 """Tests for TimelineManager."""
 
-import pytest
 
 from app.audit.timeline_manager import TimelineManager
 

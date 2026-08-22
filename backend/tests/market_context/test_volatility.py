@@ -1,6 +1,6 @@
 """Tests for VolatilityAnalyzer."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.market_context.volatility import VolatilityAnalyzer
 from app.shared.contracts.candle import Candle
@@ -21,7 +21,7 @@ def _make_candle(ts: datetime, high: float, low: float) -> Candle:
 class TestVolatilityAnalyzer:
     def test_high_volatility_expansion(self):
         analyzer = VolatilityAnalyzer()
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         # Baseline candles with range ~5.0
         candles = [

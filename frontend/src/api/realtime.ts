@@ -1,12 +1,8 @@
 /* Real-time Market Data API — live prices from Twelve Data / Yahoo Finance. */
 
-const BASE = "/api/v1/market";
+import { fetchJson } from "../lib/http";
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`API ${res.status}`);
-  return res.json();
-}
+const BASE = "/api/v1/market";
 
 export interface RealtimeQuote {
   symbol: string;
@@ -79,7 +75,9 @@ export function createLiveStream(
     try {
       const data = JSON.parse(event.data);
       if (!data.error) onTick(data);
-    } catch {}
+    } catch {
+      // Malformed frame — skip it and keep the stream alive.
+    }
   };
 
   ws.onerror = onError || (() => {});

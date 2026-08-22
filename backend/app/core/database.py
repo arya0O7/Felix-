@@ -42,15 +42,23 @@ async def get_db() -> AsyncGenerator[AsyncSession | None, None]:
     """FastAPI dependency that yields a database session or None if Postgres is unavailable.
 
     The session is automatically closed after the request completes.
+
+    Only *factory-level* failures (e.g. Postgres unreachable at engine level)
+    degrade to ``None``. Exceptions raised inside request handlers propagate
+    unchanged — swallowing them here (e.g. an ``HTTPException`` from an
+    endpoint) would corrupt the response and mask the real status code.
     """
     try:
-        async with async_session_factory() as session:
-            try:
-                yield session
-                await session.commit()
-            except Exception:
-                await session.rollback()
-                raise
+        session_ctx = async_session_factory()
     except Exception as e:
         logger.debug("Database session unavailable (in-memory mode active): %s", e)
         yield None
+        return
+
+    async with session_ctx as session:
+        try:
+            yield session
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise

@@ -5,9 +5,9 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Query
+from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -31,10 +31,11 @@ async def get_quote(symbol: str) -> dict:
         return {"symbol": symbol, "error": "No data available"}
 
     try:
+        import time
+        from datetime import datetime
+
         from app.api.v1.endpoints.audit import get_audit_service
         from app.shared.contracts.audit import TimelineEvent
-        from datetime import datetime, timezone
-        import time
 
         # Throttle market tick logging to at most once per 20 seconds per symbol to keep timeline balanced
         now_ts = time.time()
@@ -49,7 +50,7 @@ async def get_quote(symbol: str) -> dict:
                 TimelineEvent(
                     engine="MARKET",
                     event_type="TICK_INGESTED",
-                    timestamp=datetime.now(timezone.utc),
+                    timestamp=datetime.now(UTC),
                     duration_ms=1.5,
                     output_references={
                         "description": f"{symbol} Tick ${price} ({change:+.2f}%)"
@@ -96,7 +97,7 @@ async def live_stream(websocket: WebSocket, symbol: str) -> None:
                 await websocket.send_text(json.dumps({
                     "symbol": symbol,
                     "error": "No data",
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "timestamp": datetime.now(UTC).isoformat(),
                 }))
             await asyncio.sleep(2)
     except WebSocketDisconnect:

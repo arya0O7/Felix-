@@ -1,9 +1,8 @@
 """Unit tests for VirtualAccountManager."""
 
-import pytest
 
-from app.shared.contracts.paper import PaperPosition, PositionSide
 from app.paper.virtual_account import VirtualAccountManager
+from app.shared.contracts.paper import PaperPosition, PositionSide
 
 
 def test_virtual_account_accounting():

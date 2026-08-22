@@ -1,6 +1,5 @@
 """Tests for VersionTracker."""
 
-import pytest
 
 from app.audit.version_tracker import VersionTracker
 

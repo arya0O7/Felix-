@@ -29,7 +29,7 @@ class PortfolioRiskEvaluator(BaseRiskEvaluator):
         execution: ExecutionState,
         policy: RiskPolicyConfig,
     ) -> CommitteeVote:
-        
+
         # Check max simultaneous positions
         if len(portfolio.active_positions) >= policy.max_simultaneous_positions:
             return CommitteeVote(
@@ -38,7 +38,7 @@ class PortfolioRiskEvaluator(BaseRiskEvaluator):
                 score=0.0,
                 reason=f"Maximum simultaneous positions reached ({len(portfolio.active_positions)}/{policy.max_simultaneous_positions})",
             )
-            
+
         # Check if we already have a position open for this symbol
         for pos in portfolio.active_positions:
             if pos.symbol == candidate.symbol:
@@ -48,7 +48,7 @@ class PortfolioRiskEvaluator(BaseRiskEvaluator):
                     score=20.0,
                     reason=f"Already have an active position open for {candidate.symbol}",
                 )
-                
+
         # Check total account exposure
         if portfolio.total_exposure_pct >= policy.max_account_exposure_pct:
             return CommitteeVote(
@@ -57,7 +57,7 @@ class PortfolioRiskEvaluator(BaseRiskEvaluator):
                 score=0.0,
                 reason=f"Maximum account exposure reached ({portfolio.total_exposure_pct}% / {policy.max_account_exposure_pct}%)",
             )
-            
+
         return CommitteeVote(
             committee=self.name,
             vote=CommitteeVoteResult.PASS,

@@ -1,8 +1,8 @@
 """Portfolio Analyst — capital allocation, exposure, diversification."""
 
 from __future__ import annotations
-from typing import Any
-from app.agents.base import BaseAgent, AgentContext, AgentResponse
+
+from app.agents.base import AgentContext, AgentResponse, BaseAgent
 
 
 class PortfolioAnalystAgent(BaseAgent):

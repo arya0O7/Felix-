@@ -5,7 +5,7 @@ Identifies institutional Supply and Demand zones and tracks retest count and str
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.shared.contracts.candle import Candle
 from app.shared.contracts.smart_money import SupplyDemandZone
@@ -76,10 +76,7 @@ class SupplyDemandDetector:
             subsequent = [
                 c for c in candles if c.timestamp > zone.creation_timestamp
             ]
-            if len(subsequent) > 1:
-                subsequent = subsequent[1:]
-            else:
-                subsequent = []
+            subsequent = subsequent[1:] if len(subsequent) > 1 else []
 
             retests = 0
             for c in subsequent:
@@ -87,9 +84,7 @@ class SupplyDemandDetector:
                     zone.zone_type == "Demand"
                     and c.low <= zone.top_price
                     and c.high >= zone.bottom_price
-                ):
-                    retests += 1
-                elif (
+                ) or (
                     zone.zone_type == "Supply"
                     and c.high >= zone.bottom_price
                     and c.low <= zone.top_price

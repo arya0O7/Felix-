@@ -4,14 +4,15 @@ Connects to TradingView scanner API and primary market data feeds for real-time 
 """
 
 import asyncio
-import json
+import contextlib
 import logging
 import math
 import os
 import random
 import time
-from datetime import datetime, timezone
-from typing import Any, Callable
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Any
 
 import httpx
 
@@ -21,7 +22,7 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 }
 
-TV_TICKER_MAP: Record[str, str] = {
+TV_TICKER_MAP: dict[str, str] = {
     "XAUUSD": "OANDA:XAUUSD",
     "XAU/USD": "OANDA:XAUUSD",
     "GOLD": "OANDA:XAUUSD",
@@ -46,7 +47,7 @@ TV_TICKER_MAP: Record[str, str] = {
     "NZD/USD": "FX:NZDUSD",
 }
 
-YAHOO_SYMBOL_MAP: Record[str, str] = {
+YAHOO_SYMBOL_MAP: dict[str, str] = {
     "XAUUSD": "GC=F",
     "XAU/USD": "GC=F",
     "GOLD": "GC=F",
@@ -121,7 +122,7 @@ class RealTimeDataProvider:
                                 "last": round(price, dec),
                                 "volume": vol,
                                 "percent_change_24h": usd_info.get("percent_change_24h", 0.0),
-                                "timestamp": datetime.now(timezone.utc).isoformat(),
+                                "timestamp": datetime.now(UTC).isoformat(),
                                 "source": "coinmarketcap",
                             }
         except Exception as e:
@@ -164,7 +165,7 @@ class RealTimeDataProvider:
                             "low": round(low_price, dec),
                             "volume": vol,
                             "percent_change_24h": float(vals[5] or 0.0),
-                            "timestamp": datetime.now(timezone.utc).isoformat(),
+                            "timestamp": datetime.now(UTC).isoformat(),
                             "source": "tradingview",
                         }
         except Exception as e:
@@ -181,7 +182,10 @@ class RealTimeDataProvider:
         if cmc_q:
             return cmc_q
 
-        return await self._chart_quote(symbol)
+        # Both upstreams unreachable. Mirror get_historical's last resort and
+        # return a synthetic quote tagged source="synthetic_fallback" rather
+        # than raising — callers treat a missing quote as a hard failure.
+        return self._generate_synthetic_quote(symbol)
 
     async def get_historical(
         self, symbol: str, timeframe: str = "15min", count: int = 200
@@ -223,7 +227,7 @@ class RealTimeDataProvider:
                             candles.append({
                                 "symbol": symbol,
                                 "timeframe": timeframe,
-                                "timestamp": datetime.fromtimestamp(ts, tz=timezone.utc).isoformat(),
+                                "timestamp": datetime.fromtimestamp(ts, tz=UTC).isoformat(),
                                 "open": round(float(ohlcv["open"][i]), dec),
                                 "high": round(float(ohlcv["high"][i]), dec),
                                 "low": round(float(ohlcv["low"][i]), dec),
@@ -286,7 +290,7 @@ class RealTimeDataProvider:
 
         for i in range(count):
             ts_sec = start_sec + (i * tf_seconds)
-            ts_iso = datetime.fromtimestamp(ts_sec, tz=timezone.utc).isoformat()
+            ts_iso = datetime.fromtimestamp(ts_sec, tz=UTC).isoformat()
             wave = math.sin(i / 10.0) * (base_price * vol * 1.5)
             noise = rng.gauss(0, 1) * base_price * vol * 0.5
             mid_price = base_price + wave + noise
@@ -330,7 +334,7 @@ class RealTimeDataProvider:
             "ask": round(price + spread, dec),
             "last": round(price, dec),
             "volume": 1250,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "source": "synthetic_fallback",
         }
 
@@ -344,10 +348,8 @@ class RealTimeDataProvider:
                     if quote:
                         self._tick_cache[symbol] = quote
                         for cb in self._callbacks:
-                            try:
+                            with contextlib.suppress(Exception):
                                 await cb(quote)
-                            except Exception:
-                                pass
                 except Exception:
                     pass
             await asyncio.sleep(2)

@@ -2,7 +2,12 @@
 
 import pytest
 
-from app.shared.contracts.strategy import PositionSizingConfig, StrategyItem, StrategyLifecycleStatus, StrategyType
+from app.shared.contracts.strategy import (
+    PositionSizingConfig,
+    StrategyItem,
+    StrategyLifecycleStatus,
+    StrategyType,
+)
 from app.strategy.lifecycle import StrategyLifecycleManager
 
 

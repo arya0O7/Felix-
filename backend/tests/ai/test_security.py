@@ -1,7 +1,8 @@
 """Tests for AI Security Layer."""
 
 import pytest
-from app.ai.security import SecurityManager, InputValidator, RateLimiter
+
+from app.ai.security import RateLimiter, SecurityManager
 
 
 @pytest.fixture

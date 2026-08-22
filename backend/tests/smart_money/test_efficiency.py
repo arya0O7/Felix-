@@ -1,6 +1,6 @@
 """Tests for MarketEfficiencyAnalyzer."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.shared.contracts.candle import Candle
 from app.smart_money.efficiency import MarketEfficiencyAnalyzer
@@ -9,7 +9,7 @@ from app.smart_money.efficiency import MarketEfficiencyAnalyzer
 class TestMarketEfficiencyAnalyzer:
     def test_clean_trend_efficiency(self):
         analyzer = MarketEfficiencyAnalyzer()
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         # Straight linear trend (efficiency ratio = 1.0 -> 100%)
         candles = [

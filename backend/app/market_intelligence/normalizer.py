@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 
@@ -84,7 +84,7 @@ class NormalizationEngine:
             "value": float(raw.get("value", raw.get("price", raw.get("close", 0)))),
             "change_pct": float(raw.get("change_pct", raw.get("change", 0))),
             "timestamp": self._normalize_timestamp(
-                raw.get("timestamp", raw.get("date", datetime.now(timezone.utc).isoformat()))
+                raw.get("timestamp", raw.get("date", datetime.now(UTC).isoformat()))
             ),
         }
 
@@ -111,7 +111,7 @@ class NormalizationEngine:
             "yield_value": float(raw.get("yield_value", raw.get("yield", raw.get("rate", 0)))),
             "change_bps": float(raw.get("change_bps", raw.get("change", 0))),
             "timestamp": self._normalize_timestamp(
-                raw.get("timestamp", raw.get("date", datetime.now(timezone.utc).isoformat()))
+                raw.get("timestamp", raw.get("date", datetime.now(UTC).isoformat()))
             ),
         }
 

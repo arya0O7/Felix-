@@ -1,12 +1,8 @@
 /* Copilot API client (Phase 22). */
 
-const BASE = "/api/v1/copilot";
+import { fetchJson } from "../lib/http";
 
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
-}
+const BASE = "/api/v1/copilot";
 
 export interface CopilotMessage {
   role: "user" | "assistant";

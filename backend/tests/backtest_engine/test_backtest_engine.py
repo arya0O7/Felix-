@@ -1,18 +1,12 @@
 """Integration tests for Phase 3 Backtest Engine & Event-Loop Orchestrator."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-import pytest
 
-from app.shared.contracts.candle import Candle
-from app.backtest_engine.clock import SimulationClock, LookAheadViolationError
-from app.backtest_engine.data.provider import HistoricalDataProvider, PointInTimeQuery
-from app.backtest_engine.strategy.phase2_adapter import Phase2ConfluenceStrategy
 from app.backtest_engine.execution.costs import CostModel
-from app.backtest_engine.execution.simulator import ExecutionSimulator
 from app.backtest_engine.portfolio.positions import PortfolioTracker
-from app.backtest_engine.engine import BacktestEngine
 from app.backtest_engine.service import BacktestService
+from app.shared.contracts.candle import Candle
 
 
 def test_portfolio_tracker_decimal_precision():
@@ -34,7 +28,7 @@ def test_cost_model_quadratic_impact():
 
 def test_full_backtest_service_run():
     """Integration test running complete backtest over a fixed dataset."""
-    t0 = datetime(2026, 7, 1, 12, 0, tzinfo=timezone.utc)
+    t0 = datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
     candles = []
     for i in range(50):
         ts = t0 + timedelta(minutes=15 * i)

@@ -1,10 +1,9 @@
 """Integration tests for ResearchEngine."""
 
-import pytest
 
 from app.events.bus import EventBus
-from app.shared.contracts.research import ExperimentStatus, PromotionStage
 from app.research.engine import ResearchEngine
+from app.shared.contracts.research import ExperimentStatus, PromotionStage
 
 
 def test_research_engine_flow():

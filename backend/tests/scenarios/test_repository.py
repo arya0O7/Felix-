@@ -1,6 +1,6 @@
 """Tests for ScenarioRepository using SQLite in-memory database."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 import pytest_asyncio
@@ -48,7 +48,7 @@ async def repo(session: AsyncSession):
 async def test_save_and_get_scenarios(
     session: AsyncSession, repo: ScenarioRepository
 ):
-    ts = datetime.now(timezone.utc)
+    ts = datetime.now(UTC)
     sc = ScenarioItem(
         id="s1",
         symbol="XAUUSD",

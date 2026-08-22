@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.workflows.engine import WorkflowEngine, get_workflow_engine
 from app.core.security import require_permissions
+from app.workflows.engine import WorkflowEngine, get_workflow_engine
 
 router = APIRouter()
 
@@ -37,7 +37,6 @@ async def list_workflows() -> list[dict]:
     return await _eng().list_workflows()
 
 
-@router.get("/{wf_id}")
 async def get_workflow(wf_id: str) -> dict:
     wf = await _eng().get_workflow(wf_id)
     if not wf:
@@ -63,3 +62,9 @@ async def list_runs(workflow_id: str | None = None, limit: int = 50) -> list[dic
 async def list_templates() -> list[dict]:
     eng = _eng()
     return eng.get_templates()
+
+
+# Registered last, on purpose. Starlette resolves routes in registration order,
+# so a "/{wf_id}" route declared above would shadow /runs and /templates — each
+# would be served as get_workflow(wf_id="runs").
+router.add_api_route("/{wf_id}", get_workflow, methods=["GET"])

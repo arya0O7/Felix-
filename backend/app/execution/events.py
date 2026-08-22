@@ -8,8 +8,8 @@ from __future__ import annotations
 import logging
 
 from app.events.bus import Event, EventBus
-from app.shared.contracts.events import DomainEventType
 from app.execution.service import ExecutionService
+from app.shared.contracts.events import DomainEventType
 
 logger = logging.getLogger(__name__)
 

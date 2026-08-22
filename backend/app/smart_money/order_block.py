@@ -7,7 +7,7 @@ Identifies institutional Order Blocks (OBs) and tracks their lifecycle:
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.shared.contracts.candle import Candle
 from app.shared.contracts.smart_money import OrderBlock

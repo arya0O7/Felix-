@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import logging
 
-from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.knowledge_graph.query_engine import GraphQueryEngine
@@ -18,7 +17,6 @@ from app.shared.contracts.knowledge_graph import (
     CausalChain,
     CausalStep,
     DecisionExplanation,
-    GraphNode,
     TradeLineage,
 )
 
@@ -81,7 +79,7 @@ class CausalAnalysisEngine:
                 if depth < max_depth:
                     frontier.append((source_id, depth + 1))
 
-        target_node = await self.repo.get_node(node_id)
+        await self.repo.get_node(node_id)
         chain_confidence = (
             min(1.0, sum(s.weight for s in steps) / max(len(steps), 1))
             if steps

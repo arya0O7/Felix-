@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import contextvars
 import logging
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from app.events.bus import EventBus
 from app.market_structure.engine import MarketStructureEngine

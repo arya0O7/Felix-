@@ -6,26 +6,23 @@ timeline event logging, decision diff comparison, version tracking, and audit re
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import uuid
 from typing import Any
 
-from app.events.bus import Event, EventBus
-from app.shared.contracts.audit import (
-    AuditRecord,
-    ConfigurationSnapshot,
-    DecisionDiff,
-    DecisionTrace,
-    TimelineEvent,
-    TradeStory,
-)
-from app.shared.contracts.events import DomainEventType
 from app.audit.diff_engine import DecisionDiffEngine
 from app.audit.story_generator import TradeStoryGenerator
 from app.audit.timeline_manager import TimelineManager
 from app.audit.trace_generator import DecisionTraceGenerator
 from app.audit.version_tracker import VersionTracker
+from app.core.tasks import spawn_background_task
+from app.events.bus import Event, EventBus
+from app.shared.contracts.audit import (
+    AuditRecord,
+    DecisionDiff,
+    TimelineEvent,
+)
+from app.shared.contracts.events import DomainEventType
 
 logger = logging.getLogger(__name__)
 
@@ -144,8 +141,4 @@ class AuditEngine:
             },
         )
 
-        try:
-            loop = asyncio.get_running_loop()
-            loop.create_task(self.event_bus.publish(event))
-        except RuntimeError:
-            pass
+        spawn_background_task(self.event_bus.publish(event))

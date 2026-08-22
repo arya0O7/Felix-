@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.shared.contracts.candle import Candle
 from app.shared.contracts.smart_money import SmartMoneyResponse

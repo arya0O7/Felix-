@@ -5,15 +5,15 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from app.agents.base import BaseAgent, AgentContext, AgentResponse
-from app.agents.market_analyst import MarketAnalystAgent
-from app.agents.risk_analyst import RiskAnalystAgent
-from app.agents.portfolio_analyst import PortfolioAnalystAgent
-from app.agents.execution_analyst import ExecutionAnalystAgent
-from app.agents.research_analyst import ResearchAnalystAgent
 from app.agents.audit_analyst import AuditAnalystAgent
-from app.agents.operations_analyst import OperationsAnalystAgent
+from app.agents.base import BaseAgent
+from app.agents.execution_analyst import ExecutionAnalystAgent
 from app.agents.knowledge_analyst import KnowledgeAnalystAgent
+from app.agents.market_analyst import MarketAnalystAgent
+from app.agents.operations_analyst import OperationsAnalystAgent
+from app.agents.portfolio_analyst import PortfolioAnalystAgent
+from app.agents.research_analyst import ResearchAnalystAgent
+from app.agents.risk_analyst import RiskAnalystAgent
 
 logger = logging.getLogger(__name__)
 

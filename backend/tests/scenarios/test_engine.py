@@ -1,6 +1,6 @@
 """Tests for ScenarioEngine."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.scenarios.engine import ScenarioEngine
 from app.shared.contracts.evidence import (
@@ -14,7 +14,7 @@ from app.shared.contracts.evidence import (
 class TestScenarioEngine:
     def test_evaluate_evidence_and_single_response(self):
         engine = ScenarioEngine()
-        ts = datetime.now(timezone.utc)
+        ts = datetime.now(UTC)
 
         e1 = EvidenceItem(
             id="ev1",

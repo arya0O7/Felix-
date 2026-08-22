@@ -13,8 +13,9 @@ and always gets a healthy provider instance.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.market_data.providers.base import BaseProvider
 from app.market_data.schemas import ProviderStatus
@@ -98,7 +99,7 @@ class ConnectionManager:
             try:
                 await provider.connect()
                 self._connected[name] = True
-                self._last_heartbeat[name] = datetime.now(timezone.utc)
+                self._last_heartbeat[name] = datetime.now(UTC)
                 self._reconnect_attempts[name] = 0
                 logger.info("Provider '%s' connected", name)
             except ConnectionError as e:
@@ -110,10 +111,8 @@ class ConnectionManager:
         self._running = False
         if self._health_task is not None:
             self._health_task.cancel()
-            try:
+            with contextlib.suppress(asyncio.CancelledError):
                 await self._health_task
-            except asyncio.CancelledError:
-                pass
 
         for name, provider in self._providers.items():
             try:
@@ -142,17 +141,15 @@ class ConnectionManager:
             )
             return False
 
-        try:
+        with contextlib.suppress(Exception):
             await provider.disconnect()
-        except Exception:
-            pass
 
         await asyncio.sleep(RECONNECT_DELAY)
 
         try:
             await provider.connect()
             self._connected[name] = True
-            self._last_heartbeat[name] = datetime.now(timezone.utc)
+            self._last_heartbeat[name] = datetime.now(UTC)
             self._reconnect_attempts[name] = 0
             logger.info("Provider '%s' reconnected", name)
             return True
@@ -185,7 +182,7 @@ class ConnectionManager:
         self._connected[name] = connected
 
         if connected:
-            self._last_heartbeat[name] = datetime.now(timezone.utc)
+            self._last_heartbeat[name] = datetime.now(UTC)
 
         return ProviderStatus(
             provider=name,

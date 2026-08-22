@@ -1,9 +1,8 @@
 """Unit tests for ExperimentManager."""
 
-import pytest
 
-from app.shared.contracts.research import ExperimentStatus, ResearchPerformanceMetrics
 from app.research.experiment_manager import ExperimentManager
+from app.shared.contracts.research import ExperimentStatus, ResearchPerformanceMetrics
 
 
 def test_experiment_lifecycle():

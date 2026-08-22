@@ -1,6 +1,6 @@
 """Tests for EvidenceEngine."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.evidence.engine import EvidenceEngine
 from app.shared.contracts.structure import (
@@ -14,7 +14,7 @@ from app.shared.contracts.structure import (
 class TestEvidenceEngine:
     def test_process_structure_and_generate_response(self):
         engine = EvidenceEngine()
-        ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         bos = BOSResult(detected=True, direction="Bullish", price=1990.0, timestamp=ts)
         struct = StructureAnalysis(

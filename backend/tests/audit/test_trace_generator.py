@@ -1,6 +1,5 @@
 """Tests for DecisionTraceGenerator."""
 
-import pytest
 
 from app.audit.trace_generator import DecisionTraceGenerator
 

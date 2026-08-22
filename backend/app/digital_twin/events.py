@@ -7,10 +7,10 @@ from __future__ import annotations
 
 import logging
 
+from app.digital_twin.service import DigitalTwinService
 from app.events.bus import Event, EventBus
 from app.shared.contracts.events import DomainEventType
 from app.shared.contracts.strategy import PositionSizingConfig, StrategyItem
-from app.digital_twin.service import DigitalTwinService
 
 logger = logging.getLogger(__name__)
 

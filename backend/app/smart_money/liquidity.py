@@ -6,7 +6,7 @@ Identifies liquidity pools and detects institutional liquidity sweeps and stop h
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.shared.contracts.candle import Candle
 from app.shared.contracts.liquidity import LiquidityLevel, LiquiditySweep
@@ -99,8 +99,7 @@ class LiquidityAnalyzer:
         latest = candles[-1]
 
         for bsl in bsl_levels:
-            if bsl.timestamp < latest.timestamp:
-                if latest.high > bsl.price >= latest.close:
+            if bsl.timestamp < latest.timestamp and latest.high > bsl.price >= latest.close:
                     sweep_id = (
                         f"sweep:bsl:{latest.symbol}:{latest.timeframe}:"
                         f"{latest.timestamp.isoformat()}"
@@ -118,8 +117,7 @@ class LiquidityAnalyzer:
                     )
 
         for ssl in ssl_levels:
-            if ssl.timestamp < latest.timestamp:
-                if latest.low < ssl.price <= latest.close:
+            if ssl.timestamp < latest.timestamp and latest.low < ssl.price <= latest.close:
                     sweep_id = (
                         f"sweep:ssl:{latest.symbol}:{latest.timeframe}:"
                         f"{latest.timestamp.isoformat()}"

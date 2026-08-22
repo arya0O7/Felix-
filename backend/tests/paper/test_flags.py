@@ -1,6 +1,5 @@
 """Unit tests for FeatureFlagManager."""
 
-import pytest
 
 from app.paper.flags import FeatureFlagManager
 

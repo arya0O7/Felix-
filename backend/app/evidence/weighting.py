@@ -24,17 +24,14 @@ class EvidenceWeightingEngine:
 
     def get_category_weight(self, category: str) -> float:
         """Return raw category weight."""
-        if category == "MarketStructure":
-            return self.weights.market_structure
-        elif category == "SmartMoney":
-            return self.weights.smart_money
-        elif category == "MarketContext":
-            return self.weights.market_context
-        elif category == "Indicators":
-            return self.weights.indicators
-        elif category == "Participation":
-            return self.weights.participation
-        return 0.10
+        by_category = {
+            "MarketStructure": self.weights.market_structure,
+            "SmartMoney": self.weights.smart_money,
+            "MarketContext": self.weights.market_context,
+            "Indicators": self.weights.indicators,
+            "Participation": self.weights.participation,
+        }
+        return by_category.get(category, 0.10)
 
     def normalize_item(self, item: EvidenceItem) -> EvidenceItem:
         """Return EvidenceItem with normalized weight applied."""

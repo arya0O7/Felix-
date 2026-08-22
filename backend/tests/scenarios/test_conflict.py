@@ -1,6 +1,6 @@
 """Tests for ScenarioConflictResolver."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.scenarios.conflict import ScenarioConflictResolver
 from app.shared.contracts.scenario import ScenarioItem, ScenarioStatus, ScenarioType
@@ -9,7 +9,7 @@ from app.shared.contracts.scenario import ScenarioItem, ScenarioStatus, Scenario
 class TestScenarioConflictResolver:
     def test_conflict_detection(self):
         resolver = ScenarioConflictResolver()
-        ts = datetime.now(timezone.utc)
+        ts = datetime.now(UTC)
 
         bullish_s = ScenarioItem(
             id="s1",

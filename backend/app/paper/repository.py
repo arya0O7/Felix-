@@ -3,27 +3,18 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
 
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import clock
 from app.models.paper import (
-    FeatureFlagModel,
     PaperOrderModel,
-    PaperPerformanceModel,
     PaperPositionModel,
-    TradeJournalModel,
-    VirtualAccountSnapshotModel,
 )
 from app.shared.contracts.paper import (
     FeatureFlag,
     PaperOrder,
-    PaperPerformanceMetrics,
     PaperPosition,
     TradeJournalEntry,
-    VirtualAccount,
 )
 
 logger = logging.getLogger(__name__)

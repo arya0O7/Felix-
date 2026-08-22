@@ -16,7 +16,7 @@ batches to handle large date ranges without excessive memory usage.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 
 from app.market_data.normalizer import normalize_candle
 from app.market_data.providers.base import BaseProvider

@@ -1,11 +1,14 @@
 """Integration tests for PaperTradingEngine."""
 
-import pytest
 
 from app.events.bus import EventBus
-from app.shared.contracts.paper import OrderStatus, PositionSide
-from app.shared.contracts.strategy import PositionSizingConfig, StrategyItem, StrategyType
 from app.paper.engine import PaperTradingEngine
+from app.shared.contracts.paper import OrderStatus
+from app.shared.contracts.strategy import (
+    PositionSizingConfig,
+    StrategyItem,
+    StrategyType,
+)
 
 
 def test_paper_trading_engine_flow():

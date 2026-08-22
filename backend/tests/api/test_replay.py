@@ -1,16 +1,15 @@
 """Tests for Replay REST API endpoints."""
 
+from unittest.mock import MagicMock
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app.api.v1.endpoints.replay import set_replay_service
+from app.core.database import get_db
 from app.events.bus import EventBus
 from app.main import app
 from app.replay.service import ReplayService
-from app.shared.contracts.replay import DatasetImportRequest, ReplayMode, ReplaySpeed
-
-from unittest.mock import MagicMock
-from app.core.database import get_db
 
 SAMPLE_CSV = """timestamp,open,high,low,close,volume
 2024-01-15T10:00:00Z,1.1000,1.1020,1.0980,1.1010,1000
@@ -23,9 +22,9 @@ async def _mock_get_db():
 
 
 @pytest.fixture
-def client():
+def client(auth_headers):
     app.dependency_overrides[get_db] = _mock_get_db
-    yield TestClient(app)
+    yield TestClient(app, headers=auth_headers)
     app.dependency_overrides.clear()
 
 

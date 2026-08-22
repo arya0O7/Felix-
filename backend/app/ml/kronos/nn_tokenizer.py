@@ -4,7 +4,7 @@ Matches NeoQuasar/Kronos-Tokenizer-base pre-trained weights on Hugging Face.
 """
 
 from typing import Any
-import json
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F

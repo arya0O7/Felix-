@@ -10,13 +10,15 @@ EventBus interface is designed to be broker-agnostic so the transition is
 seamless.
 """
 
+import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any
 from uuid import UUID, uuid4
 
-
 from app.core import clock
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -47,16 +49,35 @@ class EventBus:
 
     def __init__(self) -> None:
         self._subscribers: dict[str, list] = {}
+        self._wildcard_handlers: list = []
 
     def subscribe(self, event_type: str, handler: Any) -> None:
         """Register a handler for a specific event type."""
         self._subscribers.setdefault(event_type, []).append(handler)
+
+    def subscribe_all(self, handler: Any) -> None:
+        """Register a handler that receives every event regardless of type."""
+        self._wildcard_handlers.append(handler)
+
+    def unsubscribe_all(self, handler: Any) -> bool:
+        """Remove a wildcard handler. Returns True if it was registered."""
+        try:
+            self._wildcard_handlers.remove(handler)
+            return True
+        except ValueError:
+            return False
 
     async def publish(self, event: Event) -> None:
         """Publish an event to all registered handlers."""
         handlers = self._subscribers.get(event.event_type, [])
         for handler in handlers:
             await handler(event)
+        for handler in self._wildcard_handlers:
+            try:
+                await handler(event)
+            except Exception:
+                # Wildcard handlers (e.g. bridges) must never break publishers.
+                logger.exception("Wildcard handler failed on %s", event.event_type)
 
 
 # Global event bus instance — will be replaced with dependency injection later

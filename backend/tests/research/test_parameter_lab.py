@@ -1,6 +1,5 @@
 """Unit tests for ParameterLaboratory."""
 
-import pytest
 
 from app.research.parameter_lab import ParameterLaboratory
 

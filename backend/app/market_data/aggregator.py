@@ -14,7 +14,6 @@ Invalid paths (e.g., M30->H4) are rejected with a ValueError.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
 
 from app.market_data.schemas import Candle
 

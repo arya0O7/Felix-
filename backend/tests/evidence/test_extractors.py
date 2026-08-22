@@ -1,6 +1,6 @@
 """Tests for Evidence Extractors."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.evidence.extractors.context_extractor import ContextEvidenceExtractor
 from app.evidence.extractors.smart_money_extractor import SmartMoneyEvidenceExtractor
@@ -27,7 +27,7 @@ from app.shared.contracts.structure import (
 class TestExtractors:
     def test_structure_extractor(self):
         extractor = StructureEvidenceExtractor()
-        ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         bos = BOSResult(detected=True, direction="Bullish", price=1990.0, timestamp=ts)
         struct = StructureAnalysis(
@@ -48,7 +48,7 @@ class TestExtractors:
 
     def test_smart_money_extractor(self):
         extractor = SmartMoneyEvidenceExtractor()
-        ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         ob = OrderBlock(
             id="ob1",
@@ -92,7 +92,7 @@ class TestExtractors:
 
     def test_context_extractor(self):
         extractor = ContextEvidenceExtractor()
-        ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         summary = MarketContextSummary(
             regime="Strong Trend",

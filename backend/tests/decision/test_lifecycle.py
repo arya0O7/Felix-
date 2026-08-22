@@ -1,6 +1,6 @@
 """Tests for DecisionLifecycleManager."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.decision.lifecycle import DecisionLifecycleManager
 from app.shared.contracts.decision import (
@@ -13,7 +13,7 @@ from app.shared.contracts.decision import (
 class TestDecisionLifecycleManager:
     def test_valid_transitions(self):
         mgr = DecisionLifecycleManager()
-        ts = datetime.now(timezone.utc)
+        ts = datetime.now(UTC)
 
         item = DecisionItem(
             decision_id="d1",

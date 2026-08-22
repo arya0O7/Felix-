@@ -1,9 +1,9 @@
 """Tests for LLM Gateway — provider routing, health, fallback."""
 
-import pytest
 from app.ai.gateway import (
-    LLMGateway, LLMRequest, LLMResponse,
-    OpenAIProvider, AnthropicProvider, OllamaProvider, MockProvider,
+    LLMGateway,
+    LLMRequest,
+    MockProvider,
     get_gateway,
 )
 

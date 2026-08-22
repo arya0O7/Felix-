@@ -1,7 +1,9 @@
 """Audit Intelligence Tool — decision traces, trade stories, config history."""
 
 from __future__ import annotations
+
 from typing import Any
+
 from app.copilot.tools.base import BaseTool
 
 

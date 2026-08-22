@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.shared.contracts.execution import ExecutionOrder, ExecutionOrderStatus
 from app.execution.repository import ExecutionRepository
+from app.shared.contracts.execution import ExecutionOrder, ExecutionOrderStatus
 
 
 @pytest.mark.asyncio

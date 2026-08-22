@@ -1,7 +1,8 @@
 """Tests for the Timeframe Aggregator."""
 
+from datetime import UTC, datetime, timedelta
+
 import pytest
-from datetime import datetime, timedelta, timezone
 
 from app.market_data.aggregator import (
     aggregate_candles,
@@ -66,7 +67,7 @@ class TestAggregateCandles:
     """Test candle aggregation."""
 
     def test_m1_to_m5_aggregation(self) -> None:
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         candles = [
             _make_candle(
                 base + timedelta(minutes=i),
@@ -91,7 +92,7 @@ class TestAggregateCandles:
         assert agg.volume == sum(c.volume for c in candles)
 
     def test_h1_to_d1_aggregation(self) -> None:
-        base = datetime(2024, 1, 15, 0, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 0, 0, tzinfo=UTC)
         candles = [
             _make_candle(
                 base + timedelta(hours=i),
@@ -115,7 +116,7 @@ class TestAggregateCandles:
 
     def test_partial_chunk_warning(self) -> None:
         """Incomplete chunks (not enough candles) are dropped with a warning."""
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         candles = [
             _make_candle(base + timedelta(minutes=i))
             for i in range(3)  # Only 3 M1 candles, need 5 for M5

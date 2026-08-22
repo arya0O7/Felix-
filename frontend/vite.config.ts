@@ -6,9 +6,12 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      // Hermes X backend. `ws: true` is required because createLiveStream() in
+      // src/api/realtime.ts opens /api/v1/market/ws/* against the dev origin.
       "/api": {
-        target: "http://127.0.0.1:8008",
+        target: "http://127.0.0.1:8000",
         changeOrigin: true,
+        ws: true,
       },
     },
   },

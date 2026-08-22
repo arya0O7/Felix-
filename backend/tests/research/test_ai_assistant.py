@@ -1,9 +1,8 @@
 """Unit tests for AIResearchAssistant."""
 
-import pytest
 
-from app.shared.contracts.research import ResearchExperiment
 from app.research.ai_assistant import AIResearchAssistant
+from app.shared.contracts.research import ResearchExperiment
 
 
 def test_ai_research_assistant_observation():

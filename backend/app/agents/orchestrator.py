@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from app.agents.base import AgentContext, AgentResponse
@@ -108,7 +108,7 @@ class AgentOrchestrator:
             "tools_used": sorted(all_tools),
             "evidence_count": len(all_evidence),
             "confidence": round(total_confidence / n, 2),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
 
     def _no_agent_response(self, query: str) -> dict[str, Any]:
@@ -119,7 +119,7 @@ class AgentOrchestrator:
             "tools_used": [],
             "evidence_count": 0,
             "confidence": 0.0,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
 
 

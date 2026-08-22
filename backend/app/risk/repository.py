@@ -24,13 +24,13 @@ class RiskRepository:
         if not self.session:
             return None
         try:
-            stmt = select(RiskPolicyTable).where(RiskPolicyTable.is_active == True)
+            stmt = select(RiskPolicyTable).where(RiskPolicyTable.is_active)
             result = await self.session.execute(stmt)
             record = result.scalars().first()
-            
+
             if not record:
                 return None
-                
+
             return RiskPolicyConfig(
                 max_daily_loss_pct=record.max_daily_loss_pct,
                 max_weekly_loss_pct=record.max_weekly_loss_pct,
@@ -51,12 +51,12 @@ class RiskRepository:
     async def save_policy(self, policy: RiskPolicyConfig) -> None:
         """Save a new active policy, deactivating older ones."""
         # Deactivate current
-        stmt = select(RiskPolicyTable).where(RiskPolicyTable.is_active == True)
+        stmt = select(RiskPolicyTable).where(RiskPolicyTable.is_active)
         result = await self.session.execute(stmt)
         current = result.scalars().all()
         for c in current:
             c.is_active = False
-            
+
         new_record = RiskPolicyTable(
             is_active=True,
             max_daily_loss_pct=policy.max_daily_loss_pct,
@@ -90,7 +90,7 @@ class RiskRepository:
             timestamp=approval.timestamp,
         )
         self.session.add(approval_record)
-        
+
         for vote in approval.committee_votes:
             vote_record = CommitteeVoteTable(
                 approval_id=approval.approval_id,
@@ -100,26 +100,26 @@ class RiskRepository:
                 reason=vote.reason,
             )
             self.session.add(vote_record)
-            
+
         await self.session.flush()
-        
+
     async def get_latest_approval(self, symbol: str | None = None) -> RiskApprovalObject | None:
         """Get the most recent risk approval, optionally filtered by symbol."""
         stmt = select(RiskApprovalTable).order_by(RiskApprovalTable.timestamp.desc())
         if symbol:
             stmt = stmt.where(RiskApprovalTable.symbol == symbol)
-        
+
         result = await self.session.execute(stmt.limit(1))
         record = result.scalars().first()
-        
+
         if not record:
             return None
-            
+
         # Get votes
         vote_stmt = select(CommitteeVoteTable).where(CommitteeVoteTable.approval_id == record.approval_id)
         vote_res = await self.session.execute(vote_stmt)
         vote_records = vote_res.scalars().all()
-        
+
         votes = [
             CommitteeVote(
                 committee=v.committee,
@@ -129,7 +129,7 @@ class RiskRepository:
             )
             for v in vote_records
         ]
-        
+
         return RiskApprovalObject(
             approval_id=record.approval_id,
             trade_candidate_id=record.trade_candidate_id,

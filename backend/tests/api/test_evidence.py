@@ -1,6 +1,6 @@
 """Tests for Evidence REST API Endpoints."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock
 
 import pytest
@@ -18,13 +18,13 @@ from app.shared.contracts.evidence import (
 
 
 @pytest.fixture
-def client():
-    return TestClient(app)
+def client(auth_headers):
+    return TestClient(app, headers=auth_headers)
 
 
 @pytest.fixture
 def sample_evidence_response():
-    ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+    ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
     item = EvidenceItem(
         id="e1",
         category="SmartMoney",

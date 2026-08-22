@@ -1,6 +1,5 @@
 """Unit tests for all 8 Strategy Planners."""
 
-from datetime import datetime, timezone
 import pytest
 
 from app.shared.contracts.decision import TradeCandidate

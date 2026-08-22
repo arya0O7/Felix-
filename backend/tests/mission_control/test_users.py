@@ -1,9 +1,8 @@
 """Unit tests for UserManager and RBAC."""
 
-import pytest
 
-from app.shared.contracts.mission_control import UserRole
 from app.mission_control.users import UserManager
+from app.shared.contracts.mission_control import UserRole
 
 
 def test_user_rbac_permissions():

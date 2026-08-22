@@ -5,15 +5,12 @@ Generates Compression & Expansion scenarios based on volatility state evidence.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import uuid
 
+from app.core import clock
 from app.scenarios.generators.base import BaseScenarioGenerator
 from app.shared.contracts.evidence import CompositeEvidenceSnapshot, EvidenceItem
 from app.shared.contracts.scenario import ScenarioItem, ScenarioStatus, ScenarioType
-
-
-from app.core import clock
 
 
 class CompressionExpansionGenerator(BaseScenarioGenerator):

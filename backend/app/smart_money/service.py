@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import contextvars
 import logging
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.events.bus import EventBus
 from app.shared.contracts.candle import Candle

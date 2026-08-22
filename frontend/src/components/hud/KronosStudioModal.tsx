@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { createChart, CandlestickSeries, LineSeries, ColorType, IChartApi } from "lightweight-charts";
+import { createChart, CandlestickSeries, LineSeries, ColorType, IChartApi, type UTCTimestamp } from "lightweight-charts";
+import { authFetch } from "../../lib/http";
 import { useHermesStore } from "../../store/hermesStore";
 
 interface KronosData {
@@ -71,7 +72,7 @@ export default function KronosStudioModal({ isOpen, onClose }: Props) {
   const fetchForecast = async (sym: string, tf: string, hor: number) => {
     setLoading(true);
     try {
-      const res = await fetch(
+      const res = await authFetch(
         `/api/v1/scenarios/kronos/forecast/${sym}?timeframe=${tf}&horizon=${hor}`
       );
       if (res.ok) {
@@ -197,7 +198,7 @@ export default function KronosStudioModal({ isOpen, onClose }: Props) {
       const chartData = data.predicted_candles.map((c) => {
         const t = Math.floor(new Date(c.timestamp).getTime() / 1000);
         return {
-          time: t as any,
+          time: t as UTCTimestamp,
           open: c.open,
           high: c.high,
           low: c.low,
@@ -206,12 +207,12 @@ export default function KronosStudioModal({ isOpen, onClose }: Props) {
       });
 
       const upperData = data.predicted_candles.map((c, i) => ({
-        time: Math.floor(new Date(c.timestamp).getTime() / 1000) as any,
+        time: Math.floor(new Date(c.timestamp).getTime() / 1000) as UTCTimestamp,
         value: data.upper_band[i] || c.high,
       }));
 
       const lowerData = data.predicted_candles.map((c, i) => ({
-        time: Math.floor(new Date(c.timestamp).getTime() / 1000) as any,
+        time: Math.floor(new Date(c.timestamp).getTime() / 1000) as UTCTimestamp,
         value: data.lower_band[i] || c.low,
       }));
 

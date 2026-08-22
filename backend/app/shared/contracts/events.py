@@ -6,6 +6,7 @@ Provides event types and event payload schemas across all engines.
 from __future__ import annotations
 
 from typing import Any
+
 from pydantic import BaseModel, ConfigDict, Field
 
 

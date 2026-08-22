@@ -6,12 +6,18 @@ execution safety guards, metrics tracking, and normalized event publishing.
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import uuid
 from typing import Any
 
+from app.core.tasks import spawn_background_task
 from app.events.bus import Event, EventBus
+from app.execution.adapters.base import BaseBrokerAdapter
+from app.execution.adapters.mt5 import MT5Adapter
+from app.execution.metrics import ExecutionMetricsTracker
+from app.execution.order_manager import ExecutionOrderManager
+from app.execution.position_reconciler import PositionReconciler
+from app.execution.safety import ExecutionSafetyGuard
 from app.shared.contracts.events import DomainEventType
 from app.shared.contracts.execution import (
     BrokerAccountStatus,
@@ -19,16 +25,8 @@ from app.shared.contracts.execution import (
     ExecutionMetrics,
     ExecutionOrder,
     ExecutionOrderStatus,
-    ExecutionPosition,
     ResyncResponse,
 )
-from app.execution.adapters.base import BaseBrokerAdapter
-from app.execution.adapters.mt5 import MT5Adapter
-from app.execution.adapters.paper import PaperBrokerAdapter
-from app.execution.metrics import ExecutionMetricsTracker
-from app.execution.order_manager import ExecutionOrderManager
-from app.execution.position_reconciler import PositionReconciler
-from app.execution.safety import ExecutionSafetyGuard
 
 logger = logging.getLogger(__name__)
 
@@ -139,8 +137,4 @@ class ExecutionEngine:
         if not self.event_bus:
             return
         event = Event(event_type=event_type, payload=payload)
-        try:
-            loop = asyncio.get_running_loop()
-            loop.create_task(self.event_bus.publish(event))
-        except RuntimeError:
-            pass
+        spawn_background_task(self.event_bus.publish(event))

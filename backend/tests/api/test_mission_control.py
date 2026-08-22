@@ -1,6 +1,7 @@
 """Integration tests for Mission Control REST API endpoints."""
 
 from unittest.mock import MagicMock
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -8,8 +9,8 @@ from app.api.v1.endpoints.mission_control import set_mc_service
 from app.core.database import get_db
 from app.events.bus import EventBus
 from app.main import app
-from app.shared.contracts.mission_control import AlertSeverity
 from app.mission_control.service import MissionControlService
+from app.shared.contracts.mission_control import AlertSeverity
 
 
 async def _mock_get_db():
@@ -17,9 +18,9 @@ async def _mock_get_db():
 
 
 @pytest.fixture
-def client():
+def client(auth_headers):
     app.dependency_overrides[get_db] = _mock_get_db
-    yield TestClient(app)
+    yield TestClient(app, headers=auth_headers)
     app.dependency_overrides.clear()
 
 

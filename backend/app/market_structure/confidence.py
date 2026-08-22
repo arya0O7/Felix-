@@ -1,6 +1,6 @@
 """Structure Confidence Score Calculator.
 
-Computes a deterministic 0–100 score quantifying the structural clarity,
+Computes a deterministic 0-100 score quantifying the structural clarity,
 swing consistency, and break quality of the analyzed market state.
 """
 
@@ -15,7 +15,7 @@ from app.shared.contracts.structure import (
 
 
 class ConfidenceCalculator:
-    """Calculates deterministic structure confidence (0–100)."""
+    """Calculates deterministic structure confidence (0-100)."""
 
     def calculate_confidence(
         self,

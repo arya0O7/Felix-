@@ -1,6 +1,6 @@
 """Tests for EvidenceRepository using SQLite in-memory database."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 import pytest_asyncio
@@ -44,7 +44,7 @@ async def repo(session: AsyncSession):
 async def test_save_and_get_evidence(
     session: AsyncSession, repo: EvidenceRepository
 ):
-    ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+    ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
     item = EvidenceItem(
         id="e1",
         category="SmartMoney",

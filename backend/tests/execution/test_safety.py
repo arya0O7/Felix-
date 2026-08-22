@@ -1,6 +1,5 @@
 """Unit tests for ExecutionSafetyGuard."""
 
-import pytest
 
 from app.execution.safety import ExecutionSafetyGuard
 

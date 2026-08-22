@@ -11,6 +11,7 @@ Exposes endpoints for market context, history, regime, session, and volatility:
 from __future__ import annotations
 
 import logging
+from datetime import UTC
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -124,11 +125,12 @@ async def get_market_session(
     res = await service.get_latest_context(symbol, timeframe, db)
     if res:
         return res.session_detail.model_dump(mode="json")
-    from datetime import datetime, timezone
+    from datetime import datetime
+
     from app.market_context.session import SessionAnalyzer
 
     analyzer = SessionAnalyzer()
-    session = analyzer.analyze_session(datetime.now(timezone.utc))
+    session = analyzer.analyze_session(datetime.now(UTC))
     return session.model_dump(mode="json")
 
 

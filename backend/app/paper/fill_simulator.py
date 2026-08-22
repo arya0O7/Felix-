@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-from enum import Enum
 import logging
 import random
-from typing import Any
+from enum import Enum
 
 from app.shared.contracts.paper import OrderStatus, OrderType, PaperOrder, PositionSide
 

@@ -1,7 +1,8 @@
 """Tests for Market Data Event Publisher."""
 
+from datetime import UTC, datetime
+
 import pytest
-from datetime import datetime, timezone
 
 from app.events.bus import Event, EventBus
 from app.market_data.events import (
@@ -35,7 +36,7 @@ class TestMarketDataEventPublisher:
         await publisher.publish_new_candle(
             symbol="EURUSD",
             timeframe="M15",
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
             open_price=1.10000,
             high=1.10200,
             low=1.09800,

@@ -6,6 +6,7 @@ Canonical Pydantic schema for candle data across all Hermes X engines.
 from __future__ import annotations
 
 from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -30,6 +31,4 @@ class Candle(BaseModel):
             return False
         if self.low > min(self.open, self.close):
             return False
-        if any(p < 0 for p in (self.open, self.high, self.low, self.close)):
-            return False
-        return True
+        return not any(p < 0 for p in (self.open, self.high, self.low, self.close))

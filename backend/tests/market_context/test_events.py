@@ -1,6 +1,6 @@
 """Tests for MarketContextEventPublisher and Handlers."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -30,7 +30,7 @@ async def test_market_context_event_handler():
     candle_payload = {
         "symbol": "XAUUSD",
         "timeframe": "M15",
-        "timestamp": datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc).isoformat(),
+        "timestamp": datetime(2024, 1, 15, 10, 0, tzinfo=UTC).isoformat(),
         "open": "2000.0",
         "high": "2005.0",
         "low": "1995.0",

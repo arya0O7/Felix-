@@ -1,7 +1,8 @@
 """Audit Analyst — explains historical decisions, traces, stories."""
 
 from __future__ import annotations
-from app.agents.base import BaseAgent, AgentContext, AgentResponse
+
+from app.agents.base import AgentContext, AgentResponse, BaseAgent
 
 
 class AuditAnalystAgent(BaseAgent):

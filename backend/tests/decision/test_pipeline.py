@@ -1,6 +1,6 @@
 """Tests for DecisionPipeline."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.decision.pipeline import DecisionPipeline
 from app.shared.contracts.decision import DecisionState
@@ -21,7 +21,7 @@ from app.shared.contracts.scenario import (
 class TestDecisionPipeline:
     def test_run_pipeline_trade_candidate(self):
         pipeline = DecisionPipeline()
-        ts = datetime.now(timezone.utc)
+        ts = datetime.now(UTC)
 
         scenario = ScenarioItem(
             id="s1",

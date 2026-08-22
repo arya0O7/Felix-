@@ -1,6 +1,6 @@
 """Tests for Market Structure REST API endpoints."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -33,7 +33,7 @@ async def mock_structure_service():
         choch=CHoCHResult(detected=False),
         latest_swing_high=3358.10,
         latest_swing_low=3344.70,
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
     )
 
     service.get_latest_structure = AsyncMock(return_value=sample_analysis)
@@ -59,10 +59,12 @@ async def _mock_get_db():
 
 
 @pytest_asyncio.fixture
-async def api_client(mock_structure_service):
+async def api_client(mock_structure_service, auth_headers):
     app.dependency_overrides[get_db] = _mock_get_db
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+    async with AsyncClient(
+        transport=transport, base_url="http://test", headers=auth_headers
+    ) as ac:
         yield ac
     app.dependency_overrides.clear()
 

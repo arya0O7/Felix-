@@ -1,10 +1,13 @@
 """Tests for FailureAnalyzer."""
 
-import pytest
 
-from app.shared.contracts.digital_twin import TwinMetrics
-from app.shared.contracts.strategy import PositionSizingConfig, StrategyItem, StrategyType
 from app.digital_twin.failure_analyzer import FailureAnalyzer
+from app.shared.contracts.digital_twin import TwinMetrics
+from app.shared.contracts.strategy import (
+    PositionSizingConfig,
+    StrategyItem,
+    StrategyType,
+)
 
 
 def test_failure_analyzer_warnings():

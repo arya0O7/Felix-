@@ -1,6 +1,5 @@
 """Tests for TradeStoryGenerator."""
 
-import pytest
 
 from app.audit.story_generator import TradeStoryGenerator
 

@@ -5,9 +5,16 @@ Incorporates realistic trading costs (commission + slippage), position sizing, e
 Average R Multiple, and Out-of-Sample (OOS) walk-forward validation.
 """
 
-from typing import Any
 import math
-from app.backtest.pine_parser import PineScriptParser, compute_ema, compute_rsi, compute_sma, compute_atr
+from typing import Any
+
+from app.backtest.pine_parser import (
+    PineScriptParser,
+    compute_atr,
+    compute_ema,
+    compute_rsi,
+    compute_sma,
+)
 
 
 def _sanitize_float(val: float, default: float = 0.0) -> float:
@@ -72,7 +79,6 @@ class PineBacktestEngine:
 
         for i in range(2, total_bars):
             curr_close = closes[i]
-            curr_open = opens[i]
             curr_high = highs[i]
             curr_low = lows[i]
             curr_time = timestamps[i]

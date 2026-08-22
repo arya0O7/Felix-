@@ -1,9 +1,8 @@
 """Unit tests for BenchmarkFramework."""
 
-import pytest
 
-from app.shared.contracts.research import ResearchExperiment, ResearchPerformanceMetrics
 from app.research.benchmark import BenchmarkFramework
+from app.shared.contracts.research import ResearchExperiment, ResearchPerformanceMetrics
 
 
 def test_benchmark_comparison():

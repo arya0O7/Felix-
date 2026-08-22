@@ -6,9 +6,9 @@ conflict resolutions, and API responses.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
 import uuid
+from datetime import UTC, datetime
+from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -78,7 +78,7 @@ class ScenarioItem(BaseModel):
         default="Medium", description="Risk level (Low, Medium, High, Extreme)"
     )
     timestamp: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc),
+        default_factory=lambda: datetime.now(UTC),
         description="Timestamp of creation/update",
     )
 
@@ -114,7 +114,7 @@ class ScenarioConflict(BaseModel):
         ..., description="Explainable reason for preference"
     )
     timestamp: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+        default_factory=lambda: datetime.now(UTC)
     )
 
 
@@ -142,5 +142,5 @@ class ScenarioListResponse(BaseModel):
     top_scenario: ScenarioItem | None = None
     scenarios: list[ScenarioItem] = Field(default_factory=list)
     timestamp: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+        default_factory=lambda: datetime.now(UTC)
     )

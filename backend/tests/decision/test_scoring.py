@@ -1,6 +1,6 @@
 """Tests for OpportunityScorer."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.decision.scoring import OpportunityScorer
 from app.shared.contracts.evidence import EvidenceItem
@@ -10,7 +10,7 @@ from app.shared.contracts.scenario import ScenarioItem, ScenarioStatus, Scenario
 class TestOpportunityScorer:
     def test_calculate_score(self):
         scorer = OpportunityScorer()
-        ts = datetime.now(timezone.utc)
+        ts = datetime.now(UTC)
 
         scenario = ScenarioItem(
             id="s1",

@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.shared.contracts.digital_twin import DigitalTwinApproval, TwinReport
 from app.digital_twin.repository import DigitalTwinRepository
+from app.shared.contracts.digital_twin import DigitalTwinApproval, TwinReport
 
 
 @pytest.mark.asyncio

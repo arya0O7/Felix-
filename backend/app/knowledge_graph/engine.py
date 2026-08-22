@@ -7,6 +7,7 @@ and traversal operations. Delegates persistence to the repository layer.
 from __future__ import annotations
 
 import logging
+from typing import Any
 from uuid import uuid4
 
 from sqlalchemy import text
@@ -230,6 +231,55 @@ class KnowledgeGraphEngine:
             depth=int(row._mapping["depth"]),
         )
 
+    async def _assemble_subgraph(
+        self,
+        visited_nodes: set[str],
+        visited_rels: set[str],
+        *,
+        center_id: str,
+        depth: int,
+        node_types: list[str] | None = None,
+        prefetched_nodes: dict[str, Any] | None = None,
+    ) -> GraphSubgraph:
+        """Resolve visited ids into full objects and build a :class:`GraphSubgraph`.
+
+        Node lookups reuse ``prefetched_nodes`` when available so ids already
+        fetched during BFS are not requested twice. Relationships whose
+        endpoints are missing from the result set are dropped.
+        """
+        cache = prefetched_nodes or {}
+        nodes = []
+        seen: set[str] = set()
+        for nid in visited_nodes:
+            if nid in seen:
+                continue
+            seen.add(nid)
+            node = cache.get(nid)
+            if node is None:
+                node = await self.repo.get_node(nid)
+                if node:
+                    cache[nid] = node
+            if node and (not node_types or node.node_type in node_types):
+                nodes.append(node)
+
+        node_ids = {node.id for node in nodes}
+        relationships = []
+        seen_rel: set[str] = set()
+        for rid in visited_rels:
+            if rid in seen_rel:
+                continue
+            seen_rel.add(rid)
+            rel = await self.repo.get_relationship(rid)
+            if rel and rel.source_node_id in node_ids and rel.target_node_id in node_ids:
+                relationships.append(rel)
+
+        return GraphSubgraph(
+            nodes=nodes,
+            relationships=relationships,
+            center_node_id=center_id,
+            depth=depth,
+        )
+
     async def extract_subgraph(
         self,
         center_id: str,
@@ -241,6 +291,7 @@ class KnowledgeGraphEngine:
         visited_nodes: set[str] = {center_id}
         visited_rels: set[str] = set()
         frontier: set[str] = {center_id}
+        fetched_nodes: dict[str, Any] = {}
 
         for _ in range(depth):
             if not frontier:
@@ -253,8 +304,7 @@ class KnowledgeGraphEngine:
                     rel_types=rel_types,
                 )
                 for rel in relationships:
-                    if rel.id not in visited_rels:
-                        visited_rels.add(rel.id)
+                    visited_rels.add(rel.id)
                     neighbor = (
                         rel.target_node_id
                         if rel.source_node_id == nid
@@ -265,36 +315,22 @@ class KnowledgeGraphEngine:
                         if neighbor_node and (
                             not node_types or neighbor_node.node_type in node_types
                         ):
+                            fetched_nodes[neighbor] = neighbor_node
                             visited_nodes.add(neighbor)
                             next_frontier.add(neighbor)
+                        else:
+                            # Ghost/type-mismatched nodes are never admitted;
+                            # retract them so assembly does not re-fetch.
+                            visited_nodes.discard(neighbor)
             frontier = next_frontier
 
-        # Fetch full node and relationship data
-        nodes = []
-        seen = set()
-        for nid in visited_nodes:
-            if nid not in seen:
-                seen.add(nid)
-                node = await self.repo.get_node(nid)
-                if node:
-                    if not node_types or node.node_type in node_types:
-                        nodes.append(node)
-
-        node_ids = {node.id for node in nodes}
-        relationships = []
-        seen_rel = set()
-        for rid in visited_rels:
-            if rid not in seen_rel:
-                seen_rel.add(rid)
-                rel = await self.repo.get_relationship(rid)
-                if rel and rel.source_node_id in node_ids and rel.target_node_id in node_ids:
-                    relationships.append(rel)
-
-        return GraphSubgraph(
-            nodes=nodes,
-            relationships=relationships,
-            center_node_id=center_id,
+        return await self._assemble_subgraph(
+            visited_nodes,
+            visited_rels,
+            center_id=center_id,
             depth=depth,
+            node_types=node_types,
+            prefetched_nodes=fetched_nodes,
         )
 
     async def traverse(
@@ -332,21 +368,10 @@ class KnowledgeGraphEngine:
                         next_frontier.add(neighbor)
             frontier = next_frontier
 
-        nodes = []
-        for nid in visited_nodes:
-            node = await self.repo.get_node(nid)
-            if node:
-                nodes.append(node)
-
-        relationships = []
-        for rid in visited_rels:
-            rel = await self.repo.get_relationship(rid)
-            if rel:
-                relationships.append(rel)
-
-        return GraphSubgraph(
-            nodes=nodes,
-            relationships=relationships,
-            center_node_id=start_ids[0] if start_ids else "",
+        # ``node_filters`` is reserved for future predicate pushdown.
+        return await self._assemble_subgraph(
+            visited_nodes,
+            visited_rels,
+            center_id=start_ids[0] if start_ids else "",
             depth=max_depth,
         )

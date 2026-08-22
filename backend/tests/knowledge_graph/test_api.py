@@ -2,19 +2,17 @@
 
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from app.knowledge_graph.service import set_knowledge_graph_service
 from app.shared.contracts.knowledge_graph import (
+    DecisionExplanation,
+    GraphAnalyticsOverview,
     GraphNode,
-    GraphRelationship,
     GraphSubgraph,
     SearchResult,
-    SearchResultItem,
-    GraphAnalyticsOverview,
-    DecisionExplanation,
     TradeLineage,
 )
 

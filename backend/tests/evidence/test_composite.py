@@ -1,6 +1,6 @@
 """Tests for CompositeEvidenceCalculator."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.evidence.composite import CompositeEvidenceCalculator
 from app.shared.contracts.evidence import EvidenceItem
@@ -9,7 +9,7 @@ from app.shared.contracts.evidence import EvidenceItem
 class TestCompositeEvidenceCalculator:
     def test_composite_scores(self):
         calc = CompositeEvidenceCalculator()
-        ts = datetime.now(timezone.utc)
+        ts = datetime.now(UTC)
 
         bullish_item = EvidenceItem(
             id="e1",

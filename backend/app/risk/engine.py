@@ -17,11 +17,11 @@ from app.shared.contracts.risk import (
 
 class RiskEngine:
     """Master orchestrator for institutional risk approval."""
-    
+
     def __init__(self, policy_engine: RiskPolicyEngine | None = None):
         self.committee = RiskCommittee()
         self.policy_engine = policy_engine or RiskPolicyEngine()
-        
+
     async def evaluate_trade_candidate(
         self,
         candidate: TradeCandidate,
@@ -31,10 +31,10 @@ class RiskEngine:
         execution: ExecutionState,
     ) -> RiskApprovalObject:
         """Evaluate a trade candidate against all risk parameters."""
-        
+
         # Load active risk policies
         policy = await self.policy_engine.get_active_policy()
-        
+
         # Collect committee votes
         votes = self.committee.evaluate_candidate(
             candidate=candidate,
@@ -44,19 +44,19 @@ class RiskEngine:
             execution=execution,
             policy=policy,
         )
-        
+
         # Calculate overall score and status
         vetoes = [v for v in votes if v.vote == CommitteeVoteResult.VETO]
         fails = [v for v in votes if v.vote == CommitteeVoteResult.FAIL]
         conditionals = [v for v in votes if v.vote == CommitteeVoteResult.CONDITIONAL]
-        
+
         overall_score = sum(v.score for v in votes) / len(votes) if votes else 0.0
         conditions = [v.reason for v in conditionals]
-        
+
         status = RiskApprovalStatus.APPROVED
         summary = "Trade approved under current portfolio constraints."
         approved_position_size = policy.max_position_risk_pct  # Defaults to max risk
-        
+
         if vetoes:
             status = RiskApprovalStatus.REJECTED
             summary = "Trade REJECTED due to absolute risk veto."
@@ -72,7 +72,7 @@ class RiskEngine:
             summary = "Trade CONDITIONALLY APPROVED. Proceed with caution."
             # Example: Cut risk size in half if there are conditional warnings
             approved_position_size = max(0.1, policy.max_position_risk_pct * 0.5)
-            
+
         return RiskApprovalObject(
             trade_candidate_id=candidate.candidate_id,
             symbol=candidate.symbol,

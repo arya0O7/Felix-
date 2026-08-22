@@ -29,9 +29,9 @@ class MarketRiskEvaluator(BaseRiskEvaluator):
         execution: ExecutionState,
         policy: RiskPolicyConfig,
     ) -> CommitteeVote:
-        
+
         regime = context.regime_detail.regime
-        
+
         if regime in ["Range", "Compression", "News Driven"]:
             return CommitteeVote(
                 committee=self.name,
@@ -39,7 +39,7 @@ class MarketRiskEvaluator(BaseRiskEvaluator):
                 score=30.0,
                 reason=f"Market regime is {regime}, which is unfavorable for risk-taking.",
             )
-            
+
         if regime == "Weak Trend":
             return CommitteeVote(
                 committee=self.name,
@@ -47,7 +47,7 @@ class MarketRiskEvaluator(BaseRiskEvaluator):
                 score=60.0,
                 reason=f"Market regime is {regime}. Recommend reduced position sizing.",
             )
-            
+
         return CommitteeVote(
             committee=self.name,
             vote=CommitteeVoteResult.PASS,

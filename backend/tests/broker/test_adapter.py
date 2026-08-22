@@ -1,9 +1,9 @@
 """Tests for XM MT5 Broker Adapter."""
 
 import os
-from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+
 from app.broker.adapters.mt5 import XMMT5Adapter
 from app.broker.contracts.broker import BrokerOrderRequest
 from app.broker.events import BrokerEventPublisher

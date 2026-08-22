@@ -5,15 +5,19 @@ from decimal import Decimal
 from typing import Any
 from uuid import uuid4
 
-from app.shared.contracts.candle import Candle
-from app.shared.contracts.structure import StructureAnalysis, MajorStructureFlags, BOSResult, CHoCHResult
-from app.shared.contracts.evidence import CompositeEvidenceSnapshot
-from app.backtest_engine.clock import SimulationClock, LookAheadViolationError
+from app.backtest_engine.clock import LookAheadViolationError, SimulationClock
 from app.backtest_engine.data.provider import PointInTimeDataProvider, PointInTimeQuery
-from app.backtest_engine.events import MarketEvent, SignalEvent, OrderEvent, FillEvent
-from app.backtest_engine.strategy.base import StrategyProtocol
+from app.backtest_engine.events import FillEvent, MarketEvent, OrderEvent, SignalEvent
 from app.backtest_engine.execution.simulator import ExecutionSimulator
 from app.backtest_engine.portfolio.positions import PortfolioTracker
+from app.backtest_engine.strategy.base import StrategyProtocol
+from app.shared.contracts.candle import Candle
+from app.shared.contracts.structure import (
+    BOSResult,
+    CHoCHResult,
+    MajorStructureFlags,
+    StructureAnalysis,
+)
 
 
 class BacktestEngine:

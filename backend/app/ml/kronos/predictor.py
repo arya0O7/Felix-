@@ -8,7 +8,7 @@ import json
 import logging
 import math
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pandas as pd
@@ -105,9 +105,9 @@ class KronosPredictor:
             raise ValueError("Input DataFrame df cannot be empty.")
 
         last_close = float(df["close"].iloc[-1])
-        last_open = float(df["open"].iloc[-1])
-        last_high = float(df["high"].iloc[-1])
-        last_low = float(df["low"].iloc[-1])
+        float(df["open"].iloc[-1])
+        float(df["high"].iloc[-1])
+        float(df["low"].iloc[-1])
         vol_base = float(df["volume"].iloc[-1]) if "volume" in df.columns else 1000.0
 
         returns = df["close"].pct_change().dropna().tolist()
@@ -117,7 +117,7 @@ class KronosPredictor:
         pred_records = []
         curr_close = last_close
 
-        for i, ts in enumerate(y_timestamp[:pred_len]):
+        for _i, ts in enumerate(y_timestamp[:pred_len]):
             drift = mean_ret * 0.8 + (random.gauss(0, 1) * vol * T * 0.4)
             open_p = curr_close
             close_p = open_p * math.exp(drift)
@@ -200,12 +200,12 @@ class KronosPredictor:
 
         last_candle = candle_list[-1]
         last_close = float(last_candle["close"])
-        last_ts_str = last_candle.get("timestamp", datetime.now(timezone.utc).isoformat())
+        last_ts_str = last_candle.get("timestamp", datetime.now(UTC).isoformat())
 
         try:
             last_ts = datetime.fromisoformat(last_ts_str.replace("Z", "+00:00"))
         except Exception:
-            last_ts = datetime.now(timezone.utc)
+            last_ts = datetime.now(UTC)
 
         tf_seconds = {
             "1min": 60, "5min": 300, "15min": 900, "30min": 1800,
@@ -244,7 +244,7 @@ class KronosPredictor:
                 if self.is_weights_loaded and self.model_nn is not None and self.tokenizer_nn is not None:
                     dummy_x = torch.zeros((1, min(len(candle_list), 64), 6), device=self.device)
                     s1, s2 = self.tokenizer_nn.encode(dummy_x)
-                    logits_s1, logits_s2 = self.model_nn(s1, s2)
+                    logits_s1, _logits_s2 = self.model_nn(s1, s2)
                     probs = torch.softmax(logits_s1[:, -1, :] / max(temperature, 0.1), dim=-1)
                     sampled_token = torch.multinomial(probs, num_samples=1).item()
                     ret_noise = ((sampled_token % 100) - 50) / 10000.0
@@ -293,11 +293,11 @@ class KronosPredictor:
             "upper_band": upper_band,
             "lower_band": lower_band,
             "volatility_forecast": round(vol * 100, 4),
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
 
     def _fallback_predict(self, symbol: str, timeframe: str, horizon: int) -> dict[str, Any]:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         base = 2385.50 if "XAU" in symbol else 1.0865
         dec = 4 if base < 10 else 2
         pred, ub, lb = [], [], []

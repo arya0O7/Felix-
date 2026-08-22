@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from app.copilot.contracts import ChatMessage, ChatResponse, ConversationContext
@@ -39,7 +39,7 @@ class CopilotEngine:
         if cid not in self._conversations:
             self._conversations[cid] = ConversationContext(
                 conversation_id=cid,
-                created_at=datetime.now(timezone.utc),
+                created_at=datetime.now(UTC),
             )
         return self._conversations[cid]
 
@@ -121,7 +121,7 @@ class CopilotEngine:
         user_msg = ChatMessage(
             role="user",
             content=request.message,
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
         )
         conv.messages.append(user_msg)
 
@@ -137,14 +137,14 @@ class CopilotEngine:
         else:
             answer = await self._generate_ai_response(request.message, conv)
             sources = []
-            tool_used = "ai_llm"
+            tool_used = None
 
         # Add assistant message
         assistant_msg = ChatMessage(
             role="assistant",
             content=answer,
             sources=sources,
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
         )
         conv.messages.append(assistant_msg)
 

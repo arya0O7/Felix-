@@ -11,13 +11,14 @@ from typing import Any
 from app.ai.cache import AICache, get_ai_cache
 from app.ai.config import AIConfig, get_ai_config
 from app.ai.conversations import ConversationManager, get_conversation_manager
-from app.ai.gateway import LLMGateway, LLMRequest, LLMResponse, get_gateway
+from app.ai.gateway import LLMGateway, LLMRequest, get_gateway
 from app.ai.memory import AIMemory, get_ai_memory
-from app.ai.observability import AIObserver, AIUsage, get_ai_observer
-from app.ai.permissions import AIRole, PermissionManager, get_permission_manager
+from app.ai.observability import AIObserver, get_ai_observer
+from app.ai.permissions import PermissionManager, get_permission_manager
 from app.ai.prompts import PromptRegistry, get_prompt_registry
 from app.ai.retriever import Retriever
-from app.ai.tools import ToolRegistry, get_tool_registry as get_registry
+from app.ai.tools import ToolRegistry
+from app.ai.tools import get_tool_registry as get_registry
 
 logger = logging.getLogger(__name__)
 
@@ -68,12 +69,6 @@ class AIPlatform:
         Pipeline: retrieve → prompt → generate → observe → cache → respond
         """
         timer = self.observer.start_timer()
-
-        # 1. Permission check
-        if user_id:
-            role = self.permissions.get_role(user_id)
-        else:
-            role = AIRole.GUEST
 
         # 2. Resolve model from workflow config
         wf_config = self.config.get_workflow_config(workflow)

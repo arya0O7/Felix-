@@ -11,6 +11,8 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.events.bus import EventBus
+from app.mission_control.engine import MissionControlEngine
+from app.mission_control.repository import MissionControlRepository
 from app.shared.contracts.mission_control import (
     AlertSeverity,
     ConfigVersionItem,
@@ -20,8 +22,6 @@ from app.shared.contracts.mission_control import (
     SystemHealthStatus,
     UserItem,
 )
-from app.mission_control.engine import MissionControlEngine
-from app.mission_control.repository import MissionControlRepository
 
 logger = logging.getLogger(__name__)
 

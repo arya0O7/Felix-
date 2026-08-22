@@ -14,7 +14,6 @@ from app.core.database import get_db
 from app.core.redis import get_redis
 from app.core.security import AuthPrincipal, get_current_principal
 
-
 # Type aliases for cleaner endpoint signatures
 DBSession = Annotated[AsyncSession, Depends(get_db)]
 RedisClient = Annotated[object, Depends(get_redis)]

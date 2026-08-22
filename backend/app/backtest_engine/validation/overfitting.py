@@ -4,6 +4,7 @@ Based on Bailey & López de Prado (2014) - "The Deflated Sharpe Ratio: Correctin
 """
 
 import math
+
 from pydantic import BaseModel, ConfigDict, Field
 
 

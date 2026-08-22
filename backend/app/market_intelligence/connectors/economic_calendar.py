@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -17,7 +17,9 @@ class EconomicCalendarConnector(BaseIntelligenceConnector):
 
     async def fetch(self) -> list[dict[str, Any]]:
         try:
-            from app.market_intelligence.connectors.mock_data import get_mock_economic_events
+            from app.market_intelligence.connectors.mock_data import (
+                get_mock_economic_events,
+            )
             events = get_mock_economic_events(self.source_id)
             if events:
                 return events
@@ -31,7 +33,7 @@ class EconomicCalendarConnector(BaseIntelligenceConnector):
                 "source_id": self.source_id,
                 "currency": "USD",
                 "event_name": "Non-Farm Employment Change",
-                "event_time": datetime.now(timezone.utc).isoformat(),
+                "event_time": datetime.now(UTC).isoformat(),
                 "impact_level": "high",
                 "previous_value": "228K",
                 "forecast_value": "200K",
@@ -44,7 +46,7 @@ class EconomicCalendarConnector(BaseIntelligenceConnector):
                 "source_id": self.source_id,
                 "currency": "EUR",
                 "event_name": "ECB Interest Rate Decision",
-                "event_time": datetime.now(timezone.utc).isoformat(),
+                "event_time": datetime.now(UTC).isoformat(),
                 "impact_level": "high",
                 "previous_value": "4.50%",
                 "forecast_value": "4.25%",
@@ -57,7 +59,7 @@ class EconomicCalendarConnector(BaseIntelligenceConnector):
                 "source_id": self.source_id,
                 "currency": "USD",
                 "event_name": "CPI m/m",
-                "event_time": datetime.now(timezone.utc).isoformat(),
+                "event_time": datetime.now(UTC).isoformat(),
                 "impact_level": "high",
                 "previous_value": "0.3%",
                 "forecast_value": "0.2%",
@@ -70,7 +72,7 @@ class EconomicCalendarConnector(BaseIntelligenceConnector):
                 "source_id": self.source_id,
                 "currency": "GBP",
                 "event_name": "BOE Monetary Policy Report",
-                "event_time": datetime.now(timezone.utc).isoformat(),
+                "event_time": datetime.now(UTC).isoformat(),
                 "impact_level": "high",
                 "previous_value": "5.25%",
                 "category": "central_bank",
@@ -82,7 +84,7 @@ class EconomicCalendarConnector(BaseIntelligenceConnector):
                 "source_id": self.source_id,
                 "currency": "JPY",
                 "event_name": "Tankan Survey - Large Manufacturers",
-                "event_time": datetime.now(timezone.utc).isoformat(),
+                "event_time": datetime.now(UTC).isoformat(),
                 "impact_level": "medium",
                 "previous_value": "13",
                 "forecast_value": "12",

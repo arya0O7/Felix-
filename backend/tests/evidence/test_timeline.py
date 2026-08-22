@@ -1,6 +1,6 @@
 """Tests for EvidenceTimeline."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.evidence.timeline import EvidenceTimeline
 
@@ -8,7 +8,7 @@ from app.evidence.timeline import EvidenceTimeline
 class TestEvidenceTimeline:
     def test_record_and_get_timeline(self):
         timeline = EvidenceTimeline()
-        ts = datetime.now(timezone.utc)
+        ts = datetime.now(UTC)
 
         entry = timeline.record_event(
             evidence_id="e1",

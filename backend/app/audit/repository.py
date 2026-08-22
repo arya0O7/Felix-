@@ -6,19 +6,16 @@ timeline events, configuration snapshots, and trade stories.
 
 from __future__ import annotations
 
+import contextlib
 import logging
-from typing import Any
+from datetime import UTC
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import clock
 from app.models.audit import (
     AuditRecordModel,
-    ConfigurationSnapshotModel,
-    DecisionTraceModel,
     TimelineEventModel,
-    TradeStoryModel,
 )
 from app.shared.contracts.audit import (
     AuditRecord,
@@ -39,8 +36,8 @@ class AuditRepository:
         self.session = session
         self._memory_audits: dict[str, AuditRecord] = {}
         self._memory_stories: dict[str, TradeStory] = {}
-        from datetime import datetime, timezone, timedelta
-        now = datetime.now(timezone.utc)
+        from datetime import datetime, timedelta
+        now = datetime.now(UTC)
         self._memory_timeline: list[TimelineEvent] = [
             TimelineEvent(
                 event_id="evt_init_5",
@@ -175,10 +172,8 @@ class AuditRepository:
                 self.session.add(db_model)
                 await self.session.flush()
             except Exception:
-                try:
+                with contextlib.suppress(Exception):
                     await self.session.rollback()
-                except Exception:
-                    pass
                 self.session = None
 
     async def get_timeline(self, limit: int = 100) -> list[TimelineEvent]:

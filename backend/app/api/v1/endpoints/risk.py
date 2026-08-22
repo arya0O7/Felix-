@@ -1,9 +1,7 @@
 """API Endpoints for Institutional Risk Committee."""
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_db
 from app.risk.service import RiskService
 from app.shared.contracts.risk import RiskApprovalObject, RiskPolicyConfig
 

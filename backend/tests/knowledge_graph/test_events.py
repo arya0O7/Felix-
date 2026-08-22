@@ -7,8 +7,10 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 
 from app.events.bus import Event
-from app.knowledge_graph.events import GraphEventHandler, register_knowledge_graph_event_handlers
-from app.knowledge_graph.service import set_knowledge_graph_service
+from app.knowledge_graph.events import (
+    GraphEventHandler,
+    register_knowledge_graph_event_handlers,
+)
 
 
 @pytest.fixture

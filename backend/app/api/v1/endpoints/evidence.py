@@ -46,11 +46,6 @@ def set_evidence_service(service: EvidenceService) -> None:
     tags=["evidence"],
 )
 @router.get(
-    "/{symbol}",
-    response_model=EvidenceResponse,
-    tags=["evidence"],
-)
-@router.get(
     "/latest",
     response_model=EvidenceResponse,
     tags=["evidence"],
@@ -112,3 +107,16 @@ async def get_evidence_history(
     repo = EvidenceRepository(db)
     items = await repo.get_active_evidence(symbol, timeframe)
     return [item.model_dump(mode="json") for item in items[:limit]]
+
+
+# Registered last, on purpose. Starlette resolves routes in registration order,
+# so a "/{symbol}" route declared above would shadow every literal sub-path in
+# this module — /active, /composite and /history would all be served as
+# get_latest_evidence(symbol="active").
+router.add_api_route(
+    "/{symbol}",
+    get_latest_evidence,
+    methods=["GET"],
+    response_model=EvidenceResponse,
+    tags=["evidence"],
+)

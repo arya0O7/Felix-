@@ -11,8 +11,8 @@ Supports:
 
 from __future__ import annotations
 
-from collections import defaultdict
 import logging
+from collections import defaultdict
 
 from app.scenarios.lifecycle import ScenarioLifecycleManager
 from app.scenarios.ranking import ScenarioRanker

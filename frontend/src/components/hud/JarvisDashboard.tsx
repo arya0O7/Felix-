@@ -8,12 +8,10 @@ import EventTimeline from "./EventTimeline";
 import { useHermesStore } from "../../store/hermesStore";
 
 export default function JarvisDashboard() {
-  const updatePipeline = useHermesStore((s) => s.updatePipeline);
-  const pipeline = useHermesStore((s) => s.pipeline);
-
   // Animate pipeline
   useEffect(() => {
     const t = setInterval(() => {
+      const { pipeline, updatePipeline } = useHermesStore.getState();
       updatePipeline(pipeline.map((s) => ({
         ...s,
         latency: Math.max(2, s.latency + (Math.random() - 0.5) * 8),

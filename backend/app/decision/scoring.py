@@ -1,6 +1,6 @@
 """Opportunity Scorer — 9-Factor Quality Scoring Framework.
 
-Calculates composite Opportunity Score (0–100) and itemized breakdown across 9 factors:
+Calculates composite Opportunity Score (0-100) and itemized breakdown across 9 factors:
   1. Evidence quality
   2. Scenario probability
   3. Market structure quality
@@ -15,7 +15,7 @@ Calculates composite Opportunity Score (0–100) and itemized breakdown across 9
 from __future__ import annotations
 
 import logging
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.shared.contracts.context import MarketContextResponse
 from app.shared.contracts.decision import OpportunityScoreBreakdown

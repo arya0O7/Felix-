@@ -5,7 +5,6 @@ import pytest
 from app.replay.dataset import DatasetManager
 from app.shared.contracts.replay import DatasetImportRequest
 
-
 SAMPLE_CSV = """timestamp,open,high,low,close,volume
 2024-01-15T10:00:00Z,1.1000,1.1020,1.0980,1.1010,1000
 2024-01-15T10:15:00Z,1.1010,1.1030,1.1000,1.1025,1200

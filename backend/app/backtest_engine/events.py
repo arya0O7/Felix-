@@ -1,13 +1,15 @@
 """Immutable Event Contracts for Phase 3 Backtesting Engine."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, Literal
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
 from app.shared.contracts.candle import Candle
 
 
 def _validate_utc(dt: datetime) -> datetime:
-    if dt.tzinfo is None or dt.tzinfo.utcoffset(dt) != timezone.utc.utcoffset(dt):
+    if dt.tzinfo is None or dt.tzinfo.utcoffset(dt) != UTC.utcoffset(dt):
         raise ValueError("Timestamp must be UTC-aware datetime")
     return dt
 

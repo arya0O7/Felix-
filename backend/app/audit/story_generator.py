@@ -50,8 +50,8 @@ class TradeStoryGenerator:
         )
 
         scenario_analysis = (
-            f"Scenario Intelligence Engine evaluated 3 scenarios; selected 'Bullish POI Retracement' "
-            f"with an 82% probability rating."
+            "Scenario Intelligence Engine evaluated 3 scenarios; selected 'Bullish POI Retracement' "
+            "with an 82% probability rating."
         )
 
         decision_rationale = (
@@ -60,8 +60,8 @@ class TradeStoryGenerator:
         )
 
         strategy_selection = (
-            f"Strategy Engine generated 8 execution plans; selected and activated 'LimitEntry' (Score: 89.2) "
-            f"as the optimal expression."
+            "Strategy Engine generated 8 execution plans; selected and activated 'LimitEntry' (Score: 89.2) "
+            "as the optimal expression."
         )
 
         digital_twin_stress_test = (
@@ -70,8 +70,8 @@ class TradeStoryGenerator:
         )
 
         risk_review = (
-            f"Risk Committee evaluated portfolio exposure, position sizing, and drawdown rules; "
-            f"outcome: APPROVED with 0 vetoes."
+            "Risk Committee evaluated portfolio exposure, position sizing, and drawdown rules; "
+            "outcome: APPROVED with 0 vetoes."
         )
 
         final_outcome = (

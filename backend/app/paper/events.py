@@ -9,9 +9,9 @@ from __future__ import annotations
 import logging
 
 from app.events.bus import Event, EventBus
+from app.paper.service import PaperTradingService
 from app.shared.contracts.events import DomainEventType
 from app.shared.contracts.strategy import PositionSizingConfig, StrategyItem
-from app.paper.service import PaperTradingService
 
 logger = logging.getLogger(__name__)
 
@@ -52,8 +52,6 @@ def register_paper_event_handlers(
             payload = event.payload or {}
             symbol = payload.get("symbol", "EURUSD")
             close_price = float(payload.get("close", 1.1000))
-            high_price = float(payload.get("high", close_price + 0.0005))
-            low_price = float(payload.get("low", close_price - 0.0005))
 
             bid = close_price - 0.0001
             ask = close_price + 0.0001

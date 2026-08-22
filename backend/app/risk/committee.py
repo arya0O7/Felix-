@@ -23,7 +23,7 @@ from app.shared.contracts.risk import (
 
 class RiskCommittee:
     """Orchestrates independent risk evaluators and aggregates votes."""
-    
+
     def __init__(self):
         self.evaluators = [
             PortfolioRiskEvaluator(),
@@ -35,7 +35,7 @@ class RiskCommittee:
             CorrelationRiskEvaluator(),
             ExecutionRiskEvaluator(),
         ]
-        
+
     def evaluate_candidate(
         self,
         candidate: TradeCandidate,

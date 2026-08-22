@@ -1,6 +1,7 @@
 """Integration tests for Strategy Engine REST API endpoints."""
 
 from unittest.mock import MagicMock
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -17,9 +18,9 @@ async def _mock_get_db():
 
 
 @pytest.fixture
-def client():
+def client(auth_headers):
     app.dependency_overrides[get_db] = _mock_get_db
-    yield TestClient(app)
+    yield TestClient(app, headers=auth_headers)
     app.dependency_overrides.clear()
 
 

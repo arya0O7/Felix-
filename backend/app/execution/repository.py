@@ -3,17 +3,11 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
 
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core import clock
 from app.models.execution import (
-    BrokerResponseLogModel,
-    ExecutionErrorLogModel,
     ExecutionOrderModel,
-    ExecutionPositionModel,
     SyncHistoryModel,
 )
 from app.shared.contracts.execution import (

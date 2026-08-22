@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.market_data.connection_manager import ConnectionManager, MAX_RECONNECT_ATTEMPTS
+from app.market_data.connection_manager import ConnectionManager
 from app.market_data.providers.mock import MockProvider
 
 

@@ -214,7 +214,7 @@ class GeminiProvider(BaseLLMProvider):
         except ImportError:
             logger.warning("google.generativeai not installed")
             return LLMResponse(content="", model=request.model or "", provider="gemini", finish_reason="error")
-        except Exception as e:
+        except Exception:
             return LLMResponse(content="", model=request.model or "", provider="gemini", finish_reason="error")
 
 

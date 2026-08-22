@@ -7,7 +7,7 @@ requiring MT5 or any external connection. Used extensively in unit tests.
 from __future__ import annotations
 
 import math
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.market_data.providers.base import BaseProvider
 from app.market_data.schemas import Candle, SymbolInfo
@@ -122,7 +122,7 @@ class MockProvider(BaseProvider):
     ) -> Candle | None:
         if not self._connected:
             return None
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         candles = await self.get_historical_candles(symbol, timeframe, now, now)
         return candles[0] if candles else None
 

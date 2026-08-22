@@ -1,8 +1,10 @@
 """Market Analyst — analyzes market conditions, structure, smart money, evidence."""
 
 from __future__ import annotations
+
 from typing import Any
-from app.agents.base import BaseAgent, AgentContext, AgentResponse
+
+from app.agents.base import AgentContext, AgentResponse, BaseAgent
 
 
 class MarketAnalystAgent(BaseAgent):

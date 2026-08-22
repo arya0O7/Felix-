@@ -2,9 +2,9 @@
 
 import pytest
 
-from app.shared.contracts.execution import ExecutionOrder, ExecutionOrderStatus
 from app.execution.adapters.mt5 import MT5Adapter
 from app.execution.adapters.paper import PaperBrokerAdapter
+from app.shared.contracts.execution import ExecutionOrder, ExecutionOrderStatus
 
 
 @pytest.mark.asyncio

@@ -15,12 +15,12 @@ async def handle_trade_candidate_created(payload: EventPayload, risk_service: Ri
     """Handle TRADE_CANDIDATE_CREATED event."""
     try:
         data = payload.data
-        
+
         # Deserialize candidate
         candidate = TradeCandidate.model_validate(data.get("candidate"))
-        
+
         # In a real system, we'd query the Market Context Engine for the current context.
-        # Since this is an event handler without direct access to ContextService, 
+        # Since this is an event handler without direct access to ContextService,
         # we expect the payload to either contain the context, or we'd fetch it via a facade.
         # For simplicity, we assume context is injected or we pass a mock if missing.
         # For this prototype, we'll extract context from payload if present, or create a dummy one.
@@ -33,13 +33,13 @@ async def handle_trade_candidate_created(payload: EventPayload, risk_service: Ri
             # Real implementation would query the Context Database here.
             # To avoid complex dependencies in the prototype, we mock.
             from app.shared.contracts.context import (
+                ContextEfficiency,
                 MarketContextSummary,
+                ParticipationMetrics,
                 RegimeClassification,
                 SessionAnalysis,
-                VolatilityMetrics,
                 TrendQuality,
-                ContextEfficiency,
-                ParticipationMetrics,
+                VolatilityMetrics,
             )
             context = MarketContextResponse(
                 symbol=candidate.symbol,
@@ -90,10 +90,10 @@ async def handle_trade_candidate_created(payload: EventPayload, risk_service: Ri
                     classification="Moderate",
                 ),
             )
-            
+
         await risk_service.evaluate_candidate(candidate=candidate, context=context)
         logger.info(f"Evaluated Trade Candidate {candidate.candidate_id} through Risk Committee.")
-        
+
     except Exception as e:
         logger.exception(f"Error handling TRADE_CANDIDATE_CREATED event: {e}")
 

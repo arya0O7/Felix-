@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import logging
-from enum import Enum
-from typing import Any
+from enum import StrEnum
 
 logger = logging.getLogger(__name__)
 
 
-class AIRole(str, Enum):
+class AIRole(StrEnum):
     GUEST = "guest"        # Can ask questions
     TRADER = "trader"      # Can view trades, portfolio, risk
     RESEARCHER = "researcher"  # Can launch experiments, view research

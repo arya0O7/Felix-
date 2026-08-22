@@ -1,7 +1,10 @@
 """Tests for Market Intelligence Connectors."""
 
 import pytest
-from app.market_intelligence.connectors.economic_calendar import EconomicCalendarConnector
+
+from app.market_intelligence.connectors.economic_calendar import (
+    EconomicCalendarConnector,
+)
 
 
 @pytest.fixture

@@ -1,6 +1,5 @@
 """Tests for Copilot API endpoints."""
 
-import pytest
 
 
 class TestChat:

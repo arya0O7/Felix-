@@ -1,6 +1,6 @@
 """Tests for SwingDetector."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -35,7 +35,7 @@ class TestSwingDetector:
 
     def test_detect_swing_high_and_low(self):
         detector = SwingDetector(left_bars=2, right_bars=2)
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         # 5 candles: Peak at index 2 (high=10.0), Valley at index 2 (low=1.0)
         candles = [
@@ -62,5 +62,5 @@ class TestSwingDetector:
 
     def test_insufficient_candles(self):
         detector = SwingDetector(left_bars=2, right_bars=2)
-        candles = [_make_candle(datetime.now(timezone.utc), high=5.0, low=4.0)] * 4
+        candles = [_make_candle(datetime.now(UTC), high=5.0, low=4.0)] * 4
         assert detector.detect_swings(candles) == []

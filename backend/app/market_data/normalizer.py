@@ -16,7 +16,7 @@ trivially testable and safe to use anywhere in the pipeline.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.market_data.schemas import Candle, SymbolInfo
 
@@ -94,5 +94,5 @@ def _normalize_timestamp(ts: datetime) -> datetime:
     behavior around timezone awareness.
     """
     if ts.tzinfo is None:
-        return ts.replace(tzinfo=timezone.utc)
-    return ts.astimezone(timezone.utc)
+        return ts.replace(tzinfo=UTC)
+    return ts.astimezone(UTC)

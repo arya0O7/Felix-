@@ -1,7 +1,8 @@
 """Tests for Research Lab Engine."""
 
-import pytest
 from unittest.mock import AsyncMock, MagicMock
+
+import pytest
 
 from app.research_lab.engine import ResearchLabEngine
 

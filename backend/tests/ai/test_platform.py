@@ -1,13 +1,13 @@
 """Tests for AI Platform — full pipeline, tools, memory, permissions."""
 
 import pytest
-from app.ai.platform import AIPlatform
-from app.ai.conversations import ConversationManager, Conversation
-from app.ai.permissions import AIRole, PermissionManager
-from app.ai.memory import AIMemory
+
 from app.ai.cache import AICache
 from app.ai.config import AIConfig
-from app.ai.tools import ToolRegistry, ToolSchema
+from app.ai.conversations import ConversationManager
+from app.ai.permissions import AIRole
+from app.ai.platform import AIPlatform
+from app.ai.tools import ToolSchema
 
 
 @pytest.fixture

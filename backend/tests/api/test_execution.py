@@ -1,14 +1,15 @@
 """Integration tests for Execution Engine REST API endpoints."""
 
 from unittest.mock import MagicMock
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app.api.v1.endpoints.execution import set_execution_service
 from app.core.database import get_db
 from app.events.bus import EventBus
-from app.main import app
 from app.execution.service import ExecutionService
+from app.main import app
 
 
 async def _mock_get_db():
@@ -16,9 +17,9 @@ async def _mock_get_db():
 
 
 @pytest.fixture
-def client():
+def client(auth_headers):
     app.dependency_overrides[get_db] = _mock_get_db
-    yield TestClient(app)
+    yield TestClient(app, headers=auth_headers)
     app.dependency_overrides.clear()
 
 

@@ -1,6 +1,6 @@
 """Tests for SmartMoneyRepository using SQLite in-memory database."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 import pytest_asyncio
@@ -44,7 +44,7 @@ async def repo(session: AsyncSession):
 async def test_save_and_get_order_blocks(
     session: AsyncSession, repo: SmartMoneyRepository
 ):
-    ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+    ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
     ob = OrderBlock(
         id="ob1",
         symbol="XAUUSD",

@@ -53,13 +53,15 @@ log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Global state
 # ---------------------------------------------------------------------------
-
-paper_trader: PaperTrader
-memory: TradeMemory
-orchestrator: Orchestrator
-policy_engine: PolicyEngine
-market_calendar: MarketCalendar
-outbox_store: OutboxStore
+# Eagerly constructed defaults so routes behave sensibly even when a client
+# skips ASGI lifespan (e.g. bare TestClient calls); lifespan() re-creates
+# them fresh on real startup.
+paper_trader = PaperTrader()
+memory = TradeMemory()
+orchestrator: Orchestrator = Orchestrator(portfolio=paper_trader.portfolio)
+policy_engine = PolicyEngine()
+market_calendar = MarketCalendar()
+outbox_store = OutboxStore()
 event_bridge = None
 
 

@@ -5,7 +5,6 @@ Generates FailedBreakout scenarios when breakout fails to sustain volume and rev
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import uuid
 
 from app.core import clock

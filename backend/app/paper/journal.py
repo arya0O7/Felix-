@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from app.core import clock
 from app.shared.contracts.paper import PaperPosition, TradeJournalEntry

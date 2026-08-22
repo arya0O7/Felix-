@@ -17,7 +17,6 @@ from app.knowledge_graph.repository import KnowledgeGraphRepository
 from app.shared.contracts.knowledge_graph import (
     GraphNode,
     GraphPathResult,
-    GraphRelationship,
     GraphSubgraph,
 )
 
@@ -256,7 +255,6 @@ class GraphQueryEngine:
         """
         scores: dict[str, float] = {}
         node_ids: list[str] = []
-        out_degree: dict[str, int] = {}
 
         # Get high-degree nodes first
         query = text("""
@@ -282,10 +280,8 @@ class GraphQueryEngine:
             new_scores: dict[str, float] = {}
             for nid in node_ids:
                 # Get neighbors
-                out_count = 0
                 neighbor_contrib = 0.0
                 rels = await self.repo.get_node_relationships(nid, direction="out")
-                out_count = len(rels)
                 for rel in rels:
                     neighbor = rel.target_node_id
                     if neighbor in scores:
@@ -364,7 +360,6 @@ class GraphQueryEngine:
             # get 1/len(path) contribution to betweenness
             for row in rows:
                 path = row._mapping["path"]
-                target = row._mapping["target_node_id"]
                 if len(path) > 3:  # At least 2 intermediate nodes
                     for intermediate in path[:-1]:
                         centrality[intermediate] += 1.0 / len(path)
@@ -381,7 +376,6 @@ class GraphQueryEngine:
         max_depth: int = 3,
     ) -> GraphSubgraph:
         """Internal: recursive CTE-based graph traversal."""
-        from sqlalchemy import or_
 
         # Direction filter in SQL
         dir_conditions = []

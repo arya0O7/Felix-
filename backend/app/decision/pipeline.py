@@ -15,14 +15,12 @@ from __future__ import annotations
 
 import logging
 import uuid
-from datetime import datetime, timezone
+from typing import TYPE_CHECKING
 
 from app.core import clock
-
 from app.decision.conflict import DecisionConflictResolver
 from app.decision.policies import DecisionPolicyEvaluator
 from app.decision.scoring import OpportunityScorer
-from app.shared.contracts.context import MarketContextResponse
 from app.shared.contracts.decision import (
     DecisionItem,
     DecisionLifecycleStatus,
@@ -30,10 +28,13 @@ from app.shared.contracts.decision import (
     DecisionState,
     TradeCandidate,
 )
-from app.shared.contracts.evidence import EvidenceResponse
-from app.shared.contracts.scenario import ScenarioItem, ScenarioListResponse
-from app.shared.contracts.smart_money import SmartMoneyResponse
-from app.shared.contracts.structure import StructureAnalysis
+
+if TYPE_CHECKING:
+    from app.shared.contracts.context import MarketContextResponse
+    from app.shared.contracts.evidence import EvidenceResponse
+    from app.shared.contracts.scenario import ScenarioItem, ScenarioListResponse
+    from app.shared.contracts.smart_money import SmartMoneyResponse
+    from app.shared.contracts.structure import StructureAnalysis
 
 logger = logging.getLogger(__name__)
 
@@ -108,7 +109,7 @@ class DecisionPipeline:
                 smart_money=smart_money,
             )
             (
-                supp_cnt,
+                _supp_cnt,
                 conf_cnt,
                 expl,
             ) = self.conflict_resolver.analyze_evidence_alignment(

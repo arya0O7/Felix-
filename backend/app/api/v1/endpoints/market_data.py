@@ -52,7 +52,7 @@ def get_market_data_service() -> MarketDataService:
 
 def set_market_data_service(service: MarketDataService) -> None:
     """Set the market data service instance (called at startup)."""
-    global _market_data_service  # noqa: PLW0603
+    global _market_data_service
     _market_data_service = service
 
 
@@ -104,11 +104,6 @@ async def list_symbols(
     return SymbolListResponse(symbols=symbols, count=len(symbols))
 
 
-@router.get(
-    "/symbols/{symbol_name}",
-    response_model=SymbolInfo,
-    tags=["market-data"],
-)
 async def get_symbol(
     symbol_name: str,
     provider: str | None = Query(None, description="Provider name"),
@@ -133,6 +128,18 @@ async def search_symbols(
     service = get_market_data_service()
     symbols = await service.search_symbols(q, provider_name=provider)
     return SymbolListResponse(symbols=symbols, count=len(symbols))
+
+
+# Registered after /symbols/search on purpose: Starlette resolves routes in
+# registration order, so declaring "/symbols/{symbol_name}" first would serve
+# every /symbols/search request as get_symbol(symbol_name="search").
+router.add_api_route(
+    "/symbols/{symbol_name}",
+    get_symbol,
+    methods=["GET"],
+    response_model=SymbolInfo,
+    tags=["market-data"],
+)
 
 
 # --- Candle Endpoints ---

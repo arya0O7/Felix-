@@ -10,7 +10,7 @@ Test strategy:
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -29,7 +29,6 @@ from app.market_data.schemas import (
     SymbolInfo,
 )
 from app.market_data.service import MarketDataService
-
 
 # ---------------------------------------------------------------------------
 # Fixtures
@@ -68,12 +67,14 @@ async def _mock_get_db():
 
 
 @pytest_asyncio.fixture
-async def api_client(mock_service):
+async def api_client(mock_service, auth_headers):
     """Provide an async HTTP client with mocked dependencies."""
     # Override the DB dependency so endpoints don't need a real database
     app.dependency_overrides[get_db] = _mock_get_db
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+    async with AsyncClient(
+        transport=transport, base_url="http://test", headers=auth_headers
+    ) as ac:
         yield ac
     app.dependency_overrides.clear()
 
@@ -96,7 +97,7 @@ def _sample_candle() -> Candle:
     return Candle(
         symbol="EURUSD",
         timeframe="M15",
-        timestamp=datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc),
+        timestamp=datetime(2024, 1, 15, 10, 0, tzinfo=UTC),
         open=1.1000,
         high=1.1020,
         low=1.0980,
@@ -113,8 +114,8 @@ def _sample_download_result() -> DownloadResult:
         candles_downloaded=100,
         candles_stored=100,
         gaps_found=0,
-        start=datetime(2024, 1, 1, tzinfo=timezone.utc),
-        end=datetime(2024, 1, 15, tzinfo=timezone.utc),
+        start=datetime(2024, 1, 1, tzinfo=UTC),
+        end=datetime(2024, 1, 15, tzinfo=UTC),
         provider="mock",
     )
 

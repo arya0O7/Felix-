@@ -21,8 +21,13 @@ services:
     environment:
       - HERMES_POSTGRES_HOST=postgres
       - HERMES_REDIS_HOST=redis
+      # Must be "production": it is what disables the development token
+      # endpoint (POST /api/v1/auth/token) and enforces credential validation
+      # at startup. See backend/app/api/v1/endpoints/auth.py.
+      - HERMES_ENVIRONMENT=production
       - HERMES_DEBUG=false
       - HERMES_LOG_LEVEL=INFO
+      - HERMES_OMNITRADER_URL=http://omnitrader:8100
     depends_on:
       postgres:
         condition: service_healthy
@@ -36,6 +41,22 @@ services:
         reservations:
           cpus: "0.5"
           memory: 256M
+    networks:
+      - hermes-network
+
+  # --- OmniTrader (separate multi-agent service, optional peer) ---
+  omnitrader:
+    build:
+      context: .
+      dockerfile: Dockerfile.omnitrader
+    container_name: hermes-omnitrader-prod
+    env_file:
+      - .env
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
     networks:
       - hermes-network
 
@@ -61,13 +82,17 @@ services:
     image: postgres:16-alpine
     container_name: hermes-postgres-prod
     environment:
-      POSTGRES_USER: hermes
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: hermes_x
+      POSTGRES_USER: ${HERMES_POSTGRES_USER:-hermes}
+      POSTGRES_PASSWORD: ${HERMES_POSTGRES_PASSWORD:?set HERMES_POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${HERMES_POSTGRES_DB:-hermes_x}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-EXEC", "pg_isready -U hermes -d hermes_x"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${HERMES_POSTGRES_USER:-hermes} -d ${HERMES_POSTGRES_DB:-hermes_x}",
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -173,6 +198,9 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  prometheus_data:
+  grafana_data:
+  loki_data:
 
 networks:
   hermes-network:

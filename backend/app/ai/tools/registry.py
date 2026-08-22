@@ -8,8 +8,7 @@ All tools are READ-ONLY.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
-from typing import Any
+from datetime import UTC, datetime
 
 from app.ai.tools import ToolSchema, get_tool_registry
 
@@ -46,9 +45,10 @@ async def _get_portfolio(symbol: str | None = None) -> dict:
     """Query current portfolio state from positions."""
     positions = []
     try:
-        from app.models.execution import ExecutionPositionModel
         from sqlalchemy import select
+
         from app.core.database import async_session_factory
+        from app.models.execution import ExecutionPositionModel
         session = async_session_factory()
         stmt = select(ExecutionPositionModel).where(
             ExecutionPositionModel.is_open.is_(True)
@@ -75,9 +75,10 @@ async def _get_portfolio(symbol: str | None = None) -> dict:
 async def _get_risk_status() -> dict:
     """Query current risk committee state and policies."""
     try:
-        from app.models.risk import RiskPolicyTable, RiskApprovalTable
         from sqlalchemy import select
+
         from app.core.database import async_session_factory
+        from app.models.risk import RiskApprovalTable, RiskPolicyTable
         session = async_session_factory()
         policy_res = await session.execute(
             select(RiskPolicyTable).where(RiskPolicyTable.is_active.is_(True))
@@ -104,9 +105,10 @@ async def _get_risk_status() -> dict:
 async def _get_market_context(symbol: str | None = None) -> dict:
     """Query current market context — regime, volatility, sessions."""
     try:
-        from app.models.market_context import MarketContextSnapshotModel
         from sqlalchemy import select
+
         from app.core.database import async_session_factory
+        from app.models.market_context import MarketContextSnapshotModel
         session = async_session_factory()
         stmt = select(MarketContextSnapshotModel).order_by(
             MarketContextSnapshotModel.timestamp.desc()
@@ -131,9 +133,10 @@ async def _get_evidence(symbol: str | None = None,
                         limit: int = 20) -> list[dict]:
     """Query active evidence items."""
     try:
-        from app.models.evidence import EvidenceItemModel
         from sqlalchemy import select
+
         from app.core.database import async_session_factory
+        from app.models.evidence import EvidenceItemModel
         session = async_session_factory()
         stmt = select(EvidenceItemModel).where(
             EvidenceItemModel.active.is_(True)
@@ -160,9 +163,10 @@ async def _get_scenarios(symbol: str | None = None,
                          limit: int = 20) -> list[dict]:
     """Query active scenarios."""
     try:
-        from app.models.scenario import ScenarioModel
         from sqlalchemy import select
+
         from app.core.database import async_session_factory
+        from app.models.scenario import ScenarioModel
         session = async_session_factory()
         stmt = select(ScenarioModel).order_by(
             ScenarioModel.timestamp.desc()
@@ -211,9 +215,10 @@ async def _get_audit_trail(decision_id: str | None = None,
                            limit: int = 20) -> list[dict]:
     """Query audit trail records."""
     try:
-        from app.models.audit import AuditRecordModel
         from sqlalchemy import select
+
         from app.core.database import async_session_factory
+        from app.models.audit import AuditRecordModel
         session = async_session_factory()
         stmt = select(AuditRecordModel).order_by(
             AuditRecordModel.created_at.desc()
@@ -257,9 +262,10 @@ async def _get_experiments(category: str | None = None,
                            limit: int = 20) -> list[dict]:
     """Query research experiments."""
     try:
-        from app.models.research import ExperimentModel
         from sqlalchemy import select
+
         from app.core.database import async_session_factory
+        from app.models.research import ExperimentModel
         session = async_session_factory()
         stmt = select(ExperimentModel).order_by(
             ExperimentModel.created_at.desc()
@@ -292,7 +298,6 @@ async def _get_system_health() -> dict:
     except Exception:
         services["database"] = "down"
     try:
-        from app.events.bus import EventBus
         services["event_bus"] = "up"
     except Exception:
         services["event_bus"] = "down"
@@ -305,7 +310,7 @@ async def _get_system_health() -> dict:
     return {
         "services": services,
         "all_up": all(v == "up" for v in services.values()),
-        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "checked_at": datetime.now(UTC).isoformat(),
     }
 
 

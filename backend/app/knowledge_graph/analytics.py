@@ -7,7 +7,7 @@ influential evidence, decision path patterns, rejection analysis, temporal activ
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -78,7 +78,7 @@ class GraphAnalytics:
                 nodes_by_type=nodes_by_type,
                 nodes_by_domain=nodes_by_domain,
                 relationships_by_type=rels_by_type,
-                last_activity=datetime.now(timezone.utc),
+                last_activity=datetime.now(UTC),
             )
         except Exception as err:
             logger.debug("DB query fallback for analytics overview: %s", err)
@@ -97,7 +97,7 @@ class GraphAnalytics:
             nodes_by_type=nodes_by_type,
             nodes_by_domain=nodes_by_domain,
             relationships_by_type={"HAS_STRUCTURE": 1, "CONFIRMS_OB": 1, "CONFLUENCE_WITH": 1, "PROVIDES_EVIDENCE": 2, "DRIVES_DECISION": 1, "REQUIRES_APPROVAL": 1, "TRIGGERS_SIMULATION": 1, "EXECUTES_VIA": 1, "GENERATES_SIGNAL": 1},
-            last_activity=datetime.now(timezone.utc),
+            last_activity=datetime.now(UTC),
         )
 
     async def influential_evidence(self, limit: int = 20) -> list[EvidenceInfluence]:
@@ -260,7 +260,7 @@ class GraphAnalytics:
 
     async def temporal_activity(self, days: int = 30) -> TemporalActivity:
         """Time-series graph activity data for timeline visualization."""
-        since = datetime.now(timezone.utc) - timedelta(days=days)
+        since = datetime.now(UTC) - timedelta(days=days)
 
         # Node creation by day
         node_query = text("""
@@ -339,7 +339,7 @@ class GraphAnalytics:
         rel_res = await self._session.execute(rel_query)
         cross_domain = {}
         for row in rel_res.fetchall():
-            key = f"{str(row._mapping['source_domain'])} -> {str(row._mapping['target_domain'])}"
+            key = f"{row._mapping['source_domain']!s} -> {row._mapping['target_domain']!s}"
             cross_domain[key] = int(row._mapping["count"])
 
         # Identify domain gaps (domains with few nodes)

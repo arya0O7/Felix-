@@ -23,6 +23,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.mission_control.service import MissionControlService
 from app.shared.contracts.mission_control import (
     ConfigVersionItem,
     DashboardOverview,
@@ -33,7 +34,6 @@ from app.shared.contracts.mission_control import (
     SystemHealthStatus,
     UserListResponse,
 )
-from app.mission_control.service import MissionControlService
 
 logger = logging.getLogger(__name__)
 

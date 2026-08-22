@@ -1,6 +1,6 @@
 """Tests for ParticipationAnalyzer."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.market_context.participation import ParticipationAnalyzer
 from app.shared.contracts.candle import Candle
@@ -22,7 +22,7 @@ def _make_candle(ts: datetime, volume: float) -> Candle:
 class TestParticipationAnalyzer:
     def test_institutional_heavy_participation(self):
         analyzer = ParticipationAnalyzer()
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         candles = [
             _make_candle(base, volume=100.0),

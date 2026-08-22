@@ -1,6 +1,6 @@
 """Tests for DecisionConflictResolver."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.decision.conflict import DecisionConflictResolver
 from app.shared.contracts.evidence import EvidenceItem
@@ -10,7 +10,7 @@ from app.shared.contracts.scenario import ScenarioItem, ScenarioStatus, Scenario
 class TestDecisionConflictResolver:
     def test_evidence_alignment(self):
         resolver = DecisionConflictResolver()
-        ts = datetime.now(timezone.utc)
+        ts = datetime.now(UTC)
 
         scenario = ScenarioItem(
             id="s1",

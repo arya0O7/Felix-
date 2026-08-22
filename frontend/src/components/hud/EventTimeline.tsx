@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHermesStore } from "../../store/hermesStore";
+import { authFetch } from "../../lib/http";
 
 interface TimelineEvent {
   id: string;
@@ -158,11 +159,19 @@ export default function EventTimeline() {
 
     const fetchTimeline = async () => {
       try {
-        const resp = await fetch("/api/v1/audit/timeline?limit=25");
+        const resp = await authFetch("/api/v1/audit/timeline?limit=25");
         if (resp.ok) {
           const raw = await resp.json();
           if (mounted && Array.isArray(raw) && raw.length > 0) {
-            const formatted: TimelineEvent[] = raw.map((item: any, idx: number) => {
+            interface RawTimelineItem {
+              engine?: string;
+              timestamp?: string;
+              description?: string;
+              output_references?: { description?: string } | null;
+              event_type?: string;
+              event_id?: string;
+            }
+            const formatted: TimelineEvent[] = (raw as RawTimelineItem[]).map((item, idx) => {
               const eng = (item.engine || "SYSTEM").toUpperCase();
               const timeStr = item.timestamp
                 ? new Date(item.timestamp).toISOString().slice(11, 19)

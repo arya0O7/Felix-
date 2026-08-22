@@ -1,7 +1,8 @@
 """Tests for AI Planner."""
 
 import pytest
-from app.ai.planner import AIPlanner, PlanStep, ExecutionPlan
+
+from app.ai.planner import AIPlanner, ExecutionPlan, PlanStep
 
 
 @pytest.fixture

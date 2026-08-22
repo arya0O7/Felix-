@@ -1,6 +1,6 @@
 """Tests for the Data Normalizer."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.market_data.normalizer import (
     normalize_candle,
@@ -17,7 +17,7 @@ class TestNormalizeCandle:
         candle = Candle(
             symbol="eurusd",
             timeframe="m15",
-            timestamp=datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc),
+            timestamp=datetime(2024, 1, 15, 10, 0, tzinfo=UTC),
             open=1.10000,
             high=1.10200,
             low=1.09800,
@@ -34,7 +34,7 @@ class TestNormalizeCandle:
         candle = Candle(
             symbol="EURUSD",
             timeframe="M15",
-            timestamp=datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc),
+            timestamp=datetime(2024, 1, 15, 10, 0, tzinfo=UTC),
             open=1.100001,
             high=1.102002,
             low=1.098003,
@@ -61,7 +61,7 @@ class TestNormalizeCandle:
         candle = Candle(
             symbol="EURUSD",
             timeframe="M15",
-            timestamp=datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc),
+            timestamp=datetime(2024, 1, 15, 10, 0, tzinfo=UTC),
             open=1.10000,
             high=1.10200,
             low=1.09800,

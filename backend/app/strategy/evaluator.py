@@ -15,7 +15,11 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from app.shared.contracts.strategy import StrategyItem, StrategyScoreBreakdown, StrategyType
+from app.shared.contracts.strategy import (
+    StrategyItem,
+    StrategyScoreBreakdown,
+    StrategyType,
+)
 
 logger = logging.getLogger(__name__)
 

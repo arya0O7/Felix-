@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from unittest.mock import AsyncMock, MagicMock, patch
+from datetime import UTC, datetime
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
@@ -11,14 +11,12 @@ from app.knowledge_graph.engine import KnowledgeGraphEngine
 from app.shared.contracts.knowledge_graph import (
     GraphNode,
     GraphRelationship,
-    GraphSubgraph,
-    GraphPathResult,
 )
 
 
 def make_node(node_id: str, node_type: str = "instrument", label: str = "Test",
               domain: str = "market_data") -> GraphNode:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     return GraphNode(
         id=node_id, node_type=node_type, label=label, domain=domain,
         properties={}, created_at=now, updated_at=now, is_active=True,
@@ -30,7 +28,7 @@ def make_rel(rel_id: str = "r1", source: str = "a", target: str = "b",
     return GraphRelationship(
         id=rel_id, source_node_id=source, target_node_id=target,
         relationship_type=rel_type, weight=1.0, properties={},
-        created_at=datetime.now(timezone.utc), is_active=True,
+        created_at=datetime.now(UTC), is_active=True,
     )
 
 

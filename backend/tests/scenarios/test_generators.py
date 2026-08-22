@@ -1,6 +1,6 @@
 """Tests for Scenario Generators."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.scenarios.generators.breakout import BreakoutGenerator
 from app.scenarios.generators.compression_expansion import (
@@ -30,7 +30,7 @@ def _make_evidence(
         confidence=90,
         weight=0.25,
         reason=f"Reason for {name}",
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
         timeframe="M15",
     )
 
@@ -51,7 +51,7 @@ class TestScenarioGenerators:
             neutral_score=10,
             active_evidence=2,
             top_evidence=[e1, e2],
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
         )
 
         res = gen.generate_scenarios("XAUUSD", "M15", [e1, e2], comp)
@@ -100,7 +100,7 @@ class TestScenarioGenerators:
             neutral_score=60,
             active_evidence=1,
             top_evidence=[e1],
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
         )
         res = gen.generate_scenarios("XAUUSD", "M15", [e1], comp)
         assert len(res) == 1

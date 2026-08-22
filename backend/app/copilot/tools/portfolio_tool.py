@@ -1,7 +1,9 @@
 """Portfolio Intelligence Tool."""
 
 from __future__ import annotations
+
 from typing import Any
+
 from app.copilot.tools.base import BaseTool
 
 

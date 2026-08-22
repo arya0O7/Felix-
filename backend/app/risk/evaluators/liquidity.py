@@ -29,7 +29,7 @@ class LiquidityRiskEvaluator(BaseRiskEvaluator):
         execution: ExecutionState,
         policy: RiskPolicyConfig,
     ) -> CommitteeVote:
-        
+
         # We rely on ExecutionState for real-time spread data
         spread = execution.current_spread_pips
         if spread > policy.max_spread_pips:
@@ -39,7 +39,7 @@ class LiquidityRiskEvaluator(BaseRiskEvaluator):
                 score=10.0,
                 reason=f"Current spread ({spread} pips) exceeds maximum allowed ({policy.max_spread_pips} pips).",
             )
-            
+
         session = context.session_detail.session
         if "Asian" in session:
             # Just an example of how session might impact liquidity scoring
@@ -49,7 +49,7 @@ class LiquidityRiskEvaluator(BaseRiskEvaluator):
                 score=65.0,
                 reason=f"Current session ({session}) traditionally has lower liquidity. Execution slippage risk elevated.",
             )
-            
+
         return CommitteeVote(
             committee=self.name,
             vote=CommitteeVoteResult.PASS,

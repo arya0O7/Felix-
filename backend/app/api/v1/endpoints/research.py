@@ -14,22 +14,20 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.research.service import ResearchService
 from app.shared.contracts.research import (
-    AIObservation,
     BenchmarkComparison,
-    KnowledgeArticle,
     KnowledgeListResponse,
     PromotionRecord,
     PromotionStage,
     ResearchExperiment,
     ResearchExperimentListResponse,
 )
-from app.research.service import ResearchService
 
 logger = logging.getLogger(__name__)
 

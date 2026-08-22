@@ -1,6 +1,7 @@
 """Tests for Vector Store interface."""
 
 import pytest
+
 from app.ai.vector import InMemoryVectorStore, VectorRecord
 
 

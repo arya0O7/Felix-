@@ -1,7 +1,8 @@
 """Research Analyst — analyzes experiments, benchmarks, strategy performance."""
 
 from __future__ import annotations
-from app.agents.base import BaseAgent, AgentContext, AgentResponse
+
+from app.agents.base import AgentContext, AgentResponse, BaseAgent
 
 
 class ResearchAnalystAgent(BaseAgent):

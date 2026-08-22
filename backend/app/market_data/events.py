@@ -21,8 +21,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from datetime import datetime, timezone
-from typing import Any
+from datetime import UTC, datetime
 
 from app.events.bus import Event, EventBus
 
@@ -133,7 +132,7 @@ class MarketDataEventPublisher:
                 "provider": provider,
                 "connected": connected,
                 "error": error,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             },
         )
         await self._event_bus.publish(event)

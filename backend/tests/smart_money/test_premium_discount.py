@@ -1,6 +1,6 @@
 """Tests for PremiumDiscountAnalyzer."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.shared.contracts.candle import Candle
 from app.smart_money.premium_discount import PremiumDiscountAnalyzer
@@ -23,7 +23,7 @@ def _make_candle(
 class TestPremiumDiscountAnalyzer:
     def test_discount_zone(self):
         analyzer = PremiumDiscountAnalyzer()
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         t1 = base + timedelta(minutes=15)
 
         candles = [

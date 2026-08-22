@@ -17,16 +17,9 @@ import type {
   GraphRelationshipHistory,
 } from "../types/knowledge-graph";
 
-const BASE = "/api/v1/graph";
+import { fetchJson } from "../lib/http";
 
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`API ${res.status}: ${body}`);
-  }
-  return res.json();
-}
+const BASE = "/api/v1/graph";
 
 // --- Nodes ---
 

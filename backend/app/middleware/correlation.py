@@ -10,7 +10,6 @@ when we scale to microservices.
 
 import time
 import uuid
-from collections.abc import Callable
 
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request

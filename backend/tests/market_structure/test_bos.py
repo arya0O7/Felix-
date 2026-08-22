@@ -1,6 +1,6 @@
 """Tests for BOSDetector."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.market_structure.bos import BOSDetector
 from app.shared.contracts.candle import Candle
@@ -23,7 +23,7 @@ def _make_candle(ts: datetime, close: float) -> Candle:
 class TestBOSDetector:
     def test_bullish_bos(self):
         detector = BOSDetector()
-        t1 = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        t1 = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         t2 = t1 + timedelta(minutes=15)
 
         swing = SwingPoint(
@@ -44,7 +44,7 @@ class TestBOSDetector:
 
     def test_bearish_bos(self):
         detector = BOSDetector()
-        t1 = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        t1 = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         t2 = t1 + timedelta(minutes=15)
 
         swing = SwingPoint(

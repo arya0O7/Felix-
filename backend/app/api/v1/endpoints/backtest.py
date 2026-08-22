@@ -3,7 +3,12 @@
 Allows users to upload or paste TradingView Pine Script v4/v5 strategy code, select symbols & timeframes, and run quantitative backtests.
 """
 
+from __future__ import annotations
+
+import logging
+from datetime import UTC
 from typing import Any
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
@@ -11,6 +16,8 @@ from app.backtest.engine import PineBacktestEngine
 from app.market_data.providers.realtime import RealTimeDataProvider
 
 router = APIRouter()
+
+logger = logging.getLogger(__name__)
 
 provider = RealTimeDataProvider()
 
@@ -125,9 +132,10 @@ async def run_pine_backtest(req: PineBacktestRequest) -> dict[str, Any]:
         result["timeframe"] = req.timeframe
 
         try:
+            from datetime import datetime
+
             from app.api.v1.endpoints.audit import get_audit_service
             from app.shared.contracts.audit import TimelineEvent
-            from datetime import datetime, timezone
             audit_service = get_audit_service()
             strat_name = result.get("strategy_name", "Pine Strategy")
             trades = result.get("total_trades", 0)
@@ -136,7 +144,7 @@ async def run_pine_backtest(req: PineBacktestRequest) -> dict[str, Any]:
                 TimelineEvent(
                     engine="BACKTEST",
                     event_type="PINE_BACKTEST_COMPLETED",
-                    timestamp=datetime.now(timezone.utc),
+                    timestamp=datetime.now(UTC),
                     duration_ms=142.0,
                     output_references={
                         "description": f"Pine Strategy '{strat_name}' executed on {req.symbol} {req.timeframe} ({trades} trades, Net P&L: ${pnl:+,.2f})"
@@ -148,8 +156,8 @@ async def run_pine_backtest(req: PineBacktestRequest) -> dict[str, Any]:
 
         return result
     except ValueError as ve:
-        raise HTTPException(status_code=400, detail=str(ve))
+        raise HTTPException(status_code=400, detail=str(ve)) from ve
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Pine Script Backtest error: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Pine Script Backtest error: {e!s}") from e

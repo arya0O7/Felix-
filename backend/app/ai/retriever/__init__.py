@@ -28,9 +28,9 @@ class Retriever:
     """
 
     def __init__(self) -> None:
-        self._sources: dict[str, "BaseRetrieverSource"] = {}
+        self._sources: dict[str, BaseRetrieverSource] = {}
 
-    def register_source(self, source: "BaseRetrieverSource") -> None:
+    def register_source(self, source: BaseRetrieverSource) -> None:
         self._sources[source.name] = source
         logger.info("Registered retriever source: %s", source.name)
 

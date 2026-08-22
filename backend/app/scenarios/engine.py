@@ -7,7 +7,7 @@ resolves scenario conflicts, and provides structured response contracts.
 from __future__ import annotations
 
 import logging
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.scenarios.conflict import ScenarioConflictResolver
 from app.scenarios.generators.base import BaseScenarioGenerator
@@ -16,6 +16,7 @@ from app.scenarios.generators.compression_expansion import (
     CompressionExpansionGenerator,
 )
 from app.scenarios.generators.failed_breakout import FailedBreakoutGenerator
+from app.scenarios.generators.kronos import KronosScenarioGenerator
 from app.scenarios.generators.liquidity_sweep import LiquiditySweepGenerator
 from app.scenarios.generators.pullback import PullbackGenerator
 from app.scenarios.generators.range_continuation import RangeContinuationGenerator
@@ -34,8 +35,6 @@ from app.shared.contracts.scenario import (
 
 logger = logging.getLogger(__name__)
 
-
-from app.scenarios.generators.kronos import KronosScenarioGenerator
 
 class ScenarioEngine:
     """Master Scenario Intelligence Engine."""

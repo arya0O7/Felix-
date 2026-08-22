@@ -8,9 +8,9 @@ from __future__ import annotations
 import logging
 
 from app.events.bus import Event, EventBus
+from app.mission_control.service import MissionControlService
 from app.shared.contracts.events import DomainEventType
 from app.shared.contracts.mission_control import AlertSeverity
-from app.mission_control.service import MissionControlService
 
 logger = logging.getLogger(__name__)
 

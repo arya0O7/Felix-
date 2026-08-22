@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -33,7 +33,7 @@ class WorkingMemory:
 
     def __init__(self) -> None:
         self._entries: list[dict[str, Any]] = []
-        self._date = datetime.now(timezone.utc).date()
+        self._date = datetime.now(UTC).date()
 
     def add(self, entry_type: str, content: str,
             metadata: dict[str, Any] | None = None) -> None:
@@ -41,7 +41,7 @@ class WorkingMemory:
             "type": entry_type,
             "content": content,
             "metadata": metadata or {},
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         })
 
     def search(self, query: str, limit: int = 10) -> list[dict]:
@@ -60,7 +60,7 @@ class WorkingMemory:
 
     def is_stale(self) -> bool:
         """Check if working memory is from a previous day."""
-        return datetime.now(timezone.utc).date() != self._date
+        return datetime.now(UTC).date() != self._date
 
 
 class LongTermMemory:
@@ -84,7 +84,7 @@ class LongTermMemory:
             "content": content,
             "source": source,
             "confidence": confidence,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         })
 
     def search_facts(self, query: str, limit: int = 5) -> list[dict]:
@@ -121,7 +121,7 @@ class AIMemory:
         """Reset working memory if day changed."""
         if self.working.is_stale():
             self.working.clear()
-            self.working._date = datetime.now(timezone.utc).date()
+            self.working._date = datetime.now(UTC).date()
 
     def get_context(self) -> dict[str, Any]:
         """Get combined context for LLM."""

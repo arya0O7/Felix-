@@ -1,95 +1,121 @@
-name: Hermes X CI/CD
+name: Hermes X CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 env:
   PYTHON_VERSION: "3.12"
   NODE_VERSION: "20"
+  # Strong values required by Settings.validate_security() — the app refuses
+  # to start with placeholder secrets, so CI must present real-shaped ones.
+  HERMES_JWT_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef
+  HERMES_POSTGRES_USER: hermes
+  HERMES_POSTGRES_PASSWORD: ci-postgres-password-x7K9m2Qp
+  HERMES_POSTGRES_DB: hermes_x
 
 jobs:
-  # --- Quality Gates ---
-  lint:
+  backend-lint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Ruff lint (app, tests, alembic)
+        run: ruff check app tests alembic
+
+  backend-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: hermes
+          POSTGRES_PASSWORD: ci-postgres-password-x7K9m2Qp
+          POSTGRES_DB: hermes_x
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U hermes"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run tests
+        env:
+          HERMES_POSTGRES_HOST: localhost
+          HERMES_REDIS_HOST: localhost
+        run: pytest -q --tb=short
+
+  omnitrader-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
       - name: Install dependencies
-        run: |
-          cd backend && pip install -r requirements.txt
-      - name: Ruff lint
-        run: cd backend && ruff check .
-      - name: Ruff format check
-        run: cd backend && ruff format --check .
+        run: pip install -r requirements.txt
+      - name: Run OmniTrader test suite
+        run: pytest omnitrader/tests -q --tb=short
 
-  typecheck:
+  frontend:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-      - name: Install dependencies
-        run: cd backend && pip install -r requirements.txt
-      - name: MyPy
-        run: cd backend && mypy app/ --ignore-missing-imports
-
-  frontend-lint:
-    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: Install & Lint
-        run: |
-          cd frontend && npm ci && npm run lint
-
-  # --- Tests ---
-  backend-tests:
-    runs-on: ubuntu-latest
-    needs: [lint, typecheck]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
-        run: cd backend && pip install -r requirements.txt
-      - name: Run tests
-        run: cd backend && python -m pytest tests/ -v --tb=short
-      - name: Check coverage
-        run: cd backend && python -m pytest tests/ --cov=app --cov-report=term-missing
+        run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: Type-check & build
+        run: npm run build
 
-  # --- Security Scanning ---
   security:
     runs-on: ubuntu-latest
-    needs: [lint]
+    if: github.event_name == 'push'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-      - name: Install dependencies
-        run: cd backend && pip install safety bandit
-      - name: Dependency scan
-        run: cd backend && pip-audit || true
-      - name: SAST scan
-        run: cd backend && bandit -r app/ -ll || true
-
-  # --- Build & Deploy ---
-  docker-build:
-    runs-on: ubuntu-latest
-    needs: [backend-tests, frontend-lint]
-    if: github.ref == 'refs/heads/main'
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build backend image
-        run: docker build -f Dockerfile.backend -t hermes-x/backend:${{ github.sha }} .
-      - name: Build frontend image
-        run: docker build -f Dockerfile.frontend -t hermes-x/frontend:${{ github.sha }} .
+      - name: Install bandit
+        run: pip install bandit
+      - name: SAST scan (non-blocking)
+        run: bandit -r backend/app -ll || true

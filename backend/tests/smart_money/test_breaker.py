@@ -1,6 +1,6 @@
 """Tests for BreakerBlockDetector."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.shared.contracts.candle import Candle
 from app.shared.contracts.smart_money import OrderBlock
@@ -10,7 +10,7 @@ from app.smart_money.breaker import BreakerBlockDetector
 class TestBreakerBlockDetector:
     def test_detect_bullish_breaker(self):
         detector = BreakerBlockDetector()
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         ob = OrderBlock(
             id="ob1",

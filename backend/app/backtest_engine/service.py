@@ -1,16 +1,19 @@
 """Backtest Engine Domain Service Facade."""
 
 import logging
-from datetime import datetime, timezone
+from datetime import datetime
 from uuid import uuid4
 
-from app.shared.contracts.candle import Candle
 from app.backtest_engine.clock import SimulationClock
 from app.backtest_engine.data.provider import HistoricalDataProvider
 from app.backtest_engine.engine import BacktestEngine
+from app.backtest_engine.metrics.reporting import (
+    MetricsCalculator,
+    PerformanceMetricsReport,
+)
 from app.backtest_engine.strategy.phase2_adapter import Phase2ConfluenceStrategy
 from app.backtest_engine.validation.overfitting import OverfittingTracker
-from app.backtest_engine.metrics.reporting import MetricsCalculator, PerformanceMetricsReport
+from app.shared.contracts.candle import Candle
 
 logger = logging.getLogger(__name__)
 
@@ -81,7 +84,7 @@ class BacktestService:
             (equity_series[k] - equity_series[k - 1]) / equity_series[k - 1]
             for k in range(1, len(equity_series)) if equity_series[k - 1] > 0
         ]
-        
+
         obs_sharpe = 1.45  # Baseline observed
         dsr_report = self.tracker.calculate_dsr(obs_sharpe, returns)
 

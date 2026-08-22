@@ -1,14 +1,14 @@
 """Risk Engine Shared Contracts.
 
-Pydantic models for policy configurations, evaluator votes, approval objects, 
+Pydantic models for policy configurations, evaluator votes, approval objects,
 and necessary state required by the Institutional Risk Committee.
 """
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
 import uuid
+from datetime import UTC, datetime
+from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -75,14 +75,14 @@ class RiskApprovalObject(BaseModel):
     committee_votes: list[CommitteeVote] = Field(default_factory=list)
     conditions: list[str] = Field(default_factory=list)
     summary: str = Field(...)
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class AccountState(BaseModel):
     """Current state of the trading account."""
 
     model_config = ConfigDict(frozen=True)
-    
+
     balance: float = Field(..., description="Closed account balance")
     equity: float = Field(..., description="Floating account equity")
     used_margin: float = Field(default=0.0)
@@ -94,7 +94,7 @@ class AccountState(BaseModel):
 
 class ActivePosition(BaseModel):
     """A currently open position."""
-    
+
     model_config = ConfigDict(frozen=True)
 
     symbol: str = Field(...)
@@ -120,7 +120,7 @@ class ExecutionState(BaseModel):
     """Current state of execution/broker environment."""
 
     model_config = ConfigDict(frozen=True)
-    
+
     broker_available: bool = Field(default=True)
     latency_ms: float = Field(default=50.0)
     current_spread_pips: float = Field(default=1.0)

@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.shared.contracts.paper import OrderStatus, OrderType, PaperOrder, PositionSide
 from app.paper.fill_simulator import ExecutionQualityProfile, FillSimulator
+from app.shared.contracts.paper import OrderStatus, OrderType, PaperOrder, PositionSide
 
 
 @pytest.fixture
@@ -50,7 +50,7 @@ def test_limit_order_pending_and_fill(limit_buy_order):
     sim = FillSimulator(profile=ExecutionQualityProfile.NORMAL)
 
     # 1. Ask is above limit -> Not filled
-    o1, filled1 = sim.simulate_fill(order=limit_buy_order, current_bid=1.1004, current_ask=1.1006)
+    _o1, filled1 = sim.simulate_fill(order=limit_buy_order, current_bid=1.1004, current_ask=1.1006)
     assert filled1 is False
 
     # 2. Ask drops to or below limit -> Filled

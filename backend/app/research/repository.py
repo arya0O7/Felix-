@@ -3,22 +3,13 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.research import (
-    AIObservationModel,
-    BenchmarkModel,
     ExperimentModel,
-    KnowledgeBaseModel,
-    PromotionRecordModel,
 )
 from app.shared.contracts.research import (
-    AIObservation,
-    BenchmarkComparison,
-    KnowledgeArticle,
-    PromotionRecord,
     ResearchExperiment,
 )
 

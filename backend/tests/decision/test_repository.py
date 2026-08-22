@@ -1,6 +1,6 @@
 """Tests for DecisionRepository using SQLite in-memory database."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 import pytest_asyncio
@@ -49,7 +49,7 @@ async def repo(session: AsyncSession):
 async def test_save_and_get_decision(
     session: AsyncSession, repo: DecisionRepository
 ):
-    ts = datetime.now(timezone.utc)
+    ts = datetime.now(UTC)
     candidate = TradeCandidate(
         candidate_id="c1",
         symbol="XAUUSD",

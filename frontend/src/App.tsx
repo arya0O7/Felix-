@@ -1,18 +1,38 @@
 /* Hermes X — JARVIS HUD v2.0 — Full integration. */
 
-import { useState, useEffect, useCallback } from "react";
+import { lazy, Suspense, useState, useEffect, useCallback } from "react";
 import HudShell from "./components/hud/HudShell";
-import JarvisDashboard from "./components/hud/JarvisDashboard";
 import JarvisPrompt from "./components/hud/JarvisPrompt";
 import CommandPalette from "./components/hud/CommandPalette";
 import AIDock from "./components/hud/AIDock";
 import NotificationCenter from "./components/hud/NotificationCenter";
-import KnowledgeExplorer from "./pages/KnowledgeExplorer";
-import BrokerDashboard from "./pages/BrokerDashboard";
-import CopilotChat from "./pages/copilot/CopilotChat";
-import ResearchLab from "./pages/ResearchLab";
-import ChartWorkspace from "./components/chart/ChartWorkspace";
 import { useHermesStore } from "./store/hermesStore";
+
+// Route-level code splitting — each page loads on first visit.
+const JarvisDashboard = lazy(() => import("./components/hud/JarvisDashboard"));
+const ChartWorkspace = lazy(() => import("./components/chart/ChartWorkspace"));
+const ResearchLab = lazy(() => import("./pages/ResearchLab"));
+const KnowledgeExplorer = lazy(() => import("./pages/KnowledgeExplorer"));
+const BrokerDashboard = lazy(() => import("./pages/BrokerDashboard"));
+const CopilotChat = lazy(() => import("./pages/copilot/CopilotChat"));
+
+function PageFallback() {
+  return (
+    <div
+      style={{
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color: "var(--jarvis-cyan)",
+        fontSize: 12,
+        fontFamily: "'Share Tech Mono', monospace",
+      }}
+    >
+      LOADING MODULE...
+    </div>
+  );
+}
 
 function App() {
   const page = useHermesStore((s) => s.page);
@@ -61,19 +81,21 @@ function App() {
   }, []);
 
   return (
-    <HudShell currentPage={page as any}>
+    <HudShell currentPage={page}>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onCommand={handleCommand} />
       <NotificationCenter open={notifsOpen} onClose={() => setNotifsOpen(false)} />
       <AIDock />
       <JarvisPrompt visible={page === "copilot"} />
 
       <div style={{ paddingRight: 48, height: "100%", overflow: "hidden" }}>
-        {page === "dashboard" && <JarvisDashboard />}
-        {page === "charts" && <ChartWorkspace />}
-        {page === "research" && <ResearchLab />}
-        {page === "knowledge-graph" && <KnowledgeExplorer />}
-        {page === "broker" && <BrokerDashboard />}
-        {page === "copilot" && <CopilotChat />}
+        <Suspense fallback={<PageFallback />}>
+          {page === "dashboard" && <JarvisDashboard />}
+          {page === "charts" && <ChartWorkspace />}
+          {page === "research" && <ResearchLab />}
+          {page === "knowledge-graph" && <KnowledgeExplorer />}
+          {page === "broker" && <BrokerDashboard />}
+          {page === "copilot" && <CopilotChat />}
+        </Suspense>
       </div>
     </HudShell>
   );

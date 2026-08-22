@@ -1,56 +1,39 @@
 import { useRef, useEffect, useState } from "react";
-import { createChart, CandlestickSeries, LineSeries, AreaSeries, CrosshairMode, ColorType } from "lightweight-charts";
+import {
+  createChart,
+  CandlestickSeries,
+  LineSeries,
+  AreaSeries,
+  CrosshairMode,
+  ColorType,
+  type IChartApi,
+  type ISeriesApi,
+  type SeriesType,
+  type UTCTimestamp,
+  type CandlestickData,
+} from "lightweight-charts";
 import { getHistorical, createLiveStream, type RealtimeQuote } from "../../api/realtime";
 import { useHermesStore } from "../../store/hermesStore";
+import { useTradingViewWidget } from "./useTradingViewWidget";
+import { buildOverlayMarkers, type OverlayToggles } from "./buildOverlayMarkers";
+
+type ChartType = "candle" | "line" | "area" | "heikin_ashi";
 
 interface Props {
   mode: "canvas" | "tv";
   symbol: string;
-  chartType: "candle" | "line" | "area" | "heikin_ashi";
+  chartType: ChartType;
   timeframe: string;
-  overlays: {
-    structure: boolean;
-    smartMoney: boolean;
-    evidence: boolean;
-    scenarios: boolean;
-    decisions: boolean;
-    positions: boolean;
-  };
+  overlays: OverlayToggles;
 }
 
-const TV_SYMBOL_MAP: Record<string, string> = {
-  XAUUSD: "OANDA:XAUUSD",
-  "XAU/USD": "OANDA:XAUUSD",
-  GOLD: "OANDA:XAUUSD",
-  EURUSD: "FX:EURUSD",
-  "EUR/USD": "FX:EURUSD",
-  GBPUSD: "FX:GBPUSD",
-  "GBP/USD": "FX:GBPUSD",
-  USDJPY: "FX:USDJPY",
-  "USD/JPY": "FX:USDJPY",
-  BTCUSD: "BITSTAMP:BTCUSD",
-  "BTC/USD": "BITSTAMP:BTCUSD",
-  US30: "CURRENCYCOM:US30",
-  AUDUSD: "FX:AUDUSD",
-  USDCAD: "FX:USDCAD",
-  EURGBP: "FX:EURGBP",
-  NZDUSD: "FX:NZDUSD",
-};
+function toUtcSeconds(isoTimestamp: string): UTCTimestamp {
+  return Math.floor(new Date(isoTimestamp).getTime() / 1000) as UTCTimestamp;
+}
 
-const TIMEFRAME_MAP: Record<string, string> = {
-  M1: "1",
-  M5: "5",
-  M15: "15",
-  M30: "30",
-  H1: "60",
-  H4: "240",
-  D1: "D",
-  W1: "W",
-};
-
-function calculateHeikinAshi(data: { time: number; open: number; high: number; low: number; close: number }[]) {
+function calculateHeikinAshi(data: CandlestickData<UTCTimestamp>[]): CandlestickData<UTCTimestamp>[] {
   if (data.length === 0) return [];
-  const haData: typeof data = [];
+  const haData: CandlestickData<UTCTimestamp>[] = [];
   let prevHaOpen = data[0].open;
   let prevHaClose = data[0].close;
 
@@ -77,86 +60,37 @@ function calculateHeikinAshi(data: { time: number; open: number; high: number; l
   return haData;
 }
 
+const CHART_OPTIONS = {
+  layout: {
+    background: { type: ColorType.Solid, color: "#0a0a1a" },
+    textColor: "#4a5a7a",
+    fontSize: 10,
+  },
+  grid: {
+    vertLines: { color: "rgba(0,212,255,0.04)" },
+    horzLines: { color: "rgba(0,212,255,0.04)" },
+  },
+  crosshair: { mode: CrosshairMode.Normal },
+  timeScale: { borderColor: "rgba(0,212,255,0.1)", timeVisible: true },
+  rightPriceScale: { borderColor: "rgba(0,212,255,0.1)" },
+} as const;
+
 export default function ChartCanvas({ mode, symbol, chartType, timeframe, overlays }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const tvContainerRef = useRef<HTMLDivElement>(null);
-  const chartRef = useRef<any>(null);
-  const seriesRef = useRef<any>(null);
-  const candleDataRef = useRef<any[]>([]);
+  const chartRef = useRef<IChartApi | null>(null);
+  const seriesRef = useRef<ISeriesApi<SeriesType> | null>(null);
+  const candleDataRef = useRef<CandlestickData<UTCTimestamp>[]>([]);
   const [loading, setLoading] = useState(true);
 
   // --- TRADINGVIEW WIDGET RENDER ---
-  const containerId = `tv_chart_${symbol.replace(/[^a-zA-Z0-9]/g, "")}`;
-  useEffect(() => {
-    if (mode !== "tv" || !tvContainerRef.current) return;
-
-    tvContainerRef.current.innerHTML = "";
-    const widgetDiv = document.createElement("div");
-    widgetDiv.id = containerId;
-    widgetDiv.style.width = "100%";
-    widgetDiv.style.height = "100%";
-    tvContainerRef.current.appendChild(widgetDiv);
-
-    const tvSymbol = TV_SYMBOL_MAP[symbol.toUpperCase()] || `FX:${symbol.replace("/", "")}`;
-    const interval = TIMEFRAME_MAP[timeframe] || "15";
-
-    const initWidget = () => {
-      if ((window as any).TradingView) {
-        new (window as any).TradingView.widget({
-          autosize: true,
-          symbol: tvSymbol,
-          interval: interval,
-          timezone: "Etc/UTC",
-          theme: "dark",
-          style: "1",
-          locale: "en",
-          toolbar_bg: "#0a0a1a",
-          enable_publishing: false,
-          allow_symbol_change: true,
-          container_id: containerId,
-          hide_side_toolbar: false,
-          save_image: true,
-          backgroundColor: "rgba(10, 10, 26, 1)",
-          gridColor: "rgba(0, 212, 255, 0.05)",
-          studies: ["STD;EMA", "STD;RSI", "STD;MACD"],
-        });
-      }
-    };
-
-    if (!(window as any).TradingView) {
-      const script = document.createElement("script");
-      script.src = "https://s3.tradingview.com/tv.js";
-      script.async = true;
-      script.onload = initWidget;
-      document.head.appendChild(script);
-    } else {
-      initWidget();
-    }
-
-    return () => {
-      if (tvContainerRef.current) tvContainerRef.current.innerHTML = "";
-    };
-  }, [mode, symbol, timeframe, containerId]);
+  useTradingViewWidget(tvContainerRef, mode === "tv", symbol, timeframe);
 
   // --- HUD CANVAS (LIGHTWEIGHT-CHARTS) RENDER ---
   useEffect(() => {
     if (mode !== "canvas" || !containerRef.current) return;
 
-    const chart = createChart(containerRef.current, {
-      layout: {
-        background: { type: ColorType.Solid, color: "#0a0a1a" },
-        textColor: "#4a5a7a",
-        fontSize: 10,
-      },
-      grid: {
-        vertLines: { color: "rgba(0,212,255,0.04)" },
-        horzLines: { color: "rgba(0,212,255,0.04)" },
-      },
-      crosshair: { mode: CrosshairMode.Normal },
-      timeScale: { borderColor: "rgba(0,212,255,0.1)", timeVisible: true },
-      rightPriceScale: { borderColor: "rgba(0,212,255,0.1)" },
-    });
-
+    const chart = createChart(containerRef.current, CHART_OPTIONS);
     chartRef.current = chart;
 
     const handleResize = () => {
@@ -226,7 +160,7 @@ export default function ChartCanvas({ mode, symbol, chartType, timeframe, overla
         const seenTimes = new Set<number>();
         const rawChartData = data
           .map((d) => ({
-            time: Math.floor(new Date(d.timestamp).getTime() / 1000) as any,
+            time: toUtcSeconds(d.timestamp),
             open: d.open,
             high: d.high,
             low: d.low,
@@ -269,13 +203,15 @@ export default function ChartCanvas({ mode, symbol, chartType, timeframe, overla
         (tick: RealtimeQuote) => {
           if (!mounted || !seriesRef.current) return;
           try {
-            const time = Math.floor(Date.now() / 1000) as any;
+            const time = Math.floor(Date.now() / 1000) as UTCTimestamp;
             if (chartType === "candle" || chartType === "heikin_ashi") {
               seriesRef.current.update({ time, open: tick.bid, high: tick.bid, low: tick.bid, close: tick.bid });
             } else {
               seriesRef.current.update({ time, value: tick.bid });
             }
-          } catch {}
+          } catch {
+            // Series type mismatch on transition — ignore the tick.
+          }
         },
         () => {
           if (mounted) setTimeout(connect, 3000);
@@ -297,48 +233,13 @@ export default function ChartCanvas({ mode, symbol, chartType, timeframe, overla
   useEffect(() => {
     if (mode !== "canvas" || !seriesRef.current) return;
 
-    if (!isScanning) {
-      try { seriesRef.current.setMarkers([]); } catch {}
-      return;
-    }
-
-    if (candleDataRef.current.length < 5) return;
-
-    const candles = candleDataRef.current;
-    const markers: any[] = [];
-    const step = Math.floor(candles.length / 5);
-
-    if (overlays.structure && step > 0) {
-      const idx1 = Math.min(step, candles.length - 1);
-      const idx2 = Math.min(step * 3, candles.length - 1);
-      markers.push({ time: candles[idx1].time, position: "aboveBar", color: "#C39BD3", shape: "circle", text: "HH" });
-      markers.push({ time: candles[idx2].time, position: "belowBar", color: "#C39BD3", shape: "circle", text: "LL" });
-    }
-    if (overlays.smartMoney && step > 0) {
-      const idx = Math.min(step * 2, candles.length - 1);
-      markers.push({ time: candles[idx].time, position: "aboveBar", color: "#00d4ff", shape: "square", text: "OB [Bullish]" });
-    }
-    if (overlays.evidence && step > 0) {
-      const idx = Math.min(step * 4, candles.length - 1);
-      markers.push({ time: candles[idx].time, position: "belowBar", color: "#ff6600", shape: "circle", text: "EVID: +82%" });
-    }
-    if (overlays.scenarios && candles.length > 2) {
-      const idx = candles.length - 3;
-      markers.push({ time: candles[idx].time, position: "aboveBar", color: "#ffcc00", shape: "arrowUp", text: "EXPANSION ↑" });
-    }
-    if (overlays.decisions && candles.length > 2) {
-      const idx = candles.length - 2;
-      markers.push({ time: candles[idx].time, position: "belowBar", color: "#00ff88", shape: "arrowUp", text: "BUY Candidate" });
-    }
-    if (overlays.positions && candles.length > 1) {
-      const idx = candles.length - 1;
-      markers.push({ time: candles[idx].time, position: "belowBar", color: "#00ff88", shape: "arrowUp", text: "ENTRY BUY" });
-    }
-
-    try {
-      markers.sort((a, b) => a.time - b.time);
-      seriesRef.current.setMarkers(markers);
-    } catch {}
+    const legacy = seriesRef.current as unknown as {
+      setMarkers?: (m: ReturnType<typeof buildOverlayMarkers>) => void;
+    };
+    // setMarkers was removed in lightweight-charts v5; markers are best-effort.
+    legacy.setMarkers?.(
+      isScanning ? buildOverlayMarkers(candleDataRef.current, overlays) : []
+    );
   }, [mode, isScanning, overlays, chartType, timeframe]);
 
   if (mode === "tv") {

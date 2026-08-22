@@ -1,6 +1,5 @@
 """Integration tests for StrategyEngine."""
 
-import pytest
 
 from app.events.bus import EventBus
 from app.shared.contracts.decision import TradeCandidate

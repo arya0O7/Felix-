@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from app.core import clock
-from app.shared.contracts.paper import OrderStatus, PaperOrder, PaperPosition, PositionSide
+from app.shared.contracts.paper import (
+    PaperOrder,
+    PaperPosition,
+    PositionSide,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -65,21 +68,23 @@ class PositionManager:
             close_reason = None
             exit_price = current_price
 
-            if pos.stop_loss:
-                if side_str == PositionSide.LONG.value and current_bid <= pos.stop_loss:
-                    close_reason = "Stop Loss"
-                    exit_price = pos.stop_loss
-                elif side_str == PositionSide.SHORT.value and current_ask >= pos.stop_loss:
-                    close_reason = "Stop Loss"
-                    exit_price = pos.stop_loss
+            if pos.stop_loss and (
+                (side_str == PositionSide.LONG.value and current_bid <= pos.stop_loss)
+                or (side_str == PositionSide.SHORT.value and current_ask >= pos.stop_loss)
+            ):
+                close_reason = "Stop Loss"
+                exit_price = pos.stop_loss
 
-            if not close_reason and pos.take_profit:
-                if side_str == PositionSide.LONG.value and current_bid >= pos.take_profit:
-                    close_reason = "Take Profit"
-                    exit_price = pos.take_profit
-                elif side_str == PositionSide.SHORT.value and current_ask <= pos.take_profit:
-                    close_reason = "Take Profit"
-                    exit_price = pos.take_profit
+            if (
+                not close_reason
+                and pos.take_profit
+                and (
+                    (side_str == PositionSide.LONG.value and current_bid >= pos.take_profit)
+                    or (side_str == PositionSide.SHORT.value and current_ask <= pos.take_profit)
+                )
+            ):
+                close_reason = "Take Profit"
+                exit_price = pos.take_profit
 
             if close_reason:
                 closed_pos = self.close_position(position_id=pos_id, exit_price=exit_price)

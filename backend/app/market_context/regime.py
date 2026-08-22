@@ -7,7 +7,7 @@ Classifies the market environment into one of 11 distinct regime states:
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.shared.contracts.candle import Candle
 from app.shared.contracts.context import RegimeClassification

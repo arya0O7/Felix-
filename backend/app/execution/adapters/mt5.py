@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import logging
 import random
-from typing import Any
 
 from app.core import clock
+from app.execution.adapters.base import BaseBrokerAdapter
 from app.shared.contracts.execution import (
     BrokerAccountStatus,
     BrokerType,
@@ -14,7 +14,6 @@ from app.shared.contracts.execution import (
     ExecutionOrderStatus,
     ExecutionPosition,
 )
-from app.execution.adapters.base import BaseBrokerAdapter
 
 logger = logging.getLogger(__name__)
 

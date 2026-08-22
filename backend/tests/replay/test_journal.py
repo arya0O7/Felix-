@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.events.bus import Event, EventBus
+from app.events.bus import EventBus
 from app.replay.journal import SimulationJournal
 from app.shared.contracts.events import DomainEventType
 

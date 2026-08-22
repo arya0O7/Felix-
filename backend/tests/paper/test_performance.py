@@ -1,9 +1,8 @@
 """Unit tests for PaperPerformanceAnalytics."""
 
-import pytest
 
-from app.shared.contracts.paper import TradeJournalEntry
 from app.paper.performance import PaperPerformanceAnalytics
+from app.shared.contracts.paper import TradeJournalEntry
 
 
 def test_performance_analytics_calculation():

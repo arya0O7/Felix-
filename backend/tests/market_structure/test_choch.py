@@ -1,6 +1,6 @@
 """Tests for CHoCHDetector."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.market_structure.choch import CHoCHDetector
 from app.shared.contracts.candle import Candle
@@ -22,7 +22,7 @@ def _make_candle(ts: datetime, close: float) -> Candle:
 class TestCHoCHDetector:
     def test_bullish_to_bearish_choch(self):
         detector = CHoCHDetector()
-        t1 = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        t1 = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         t2 = t1 + timedelta(minutes=15)
         t3 = t2 + timedelta(minutes=15)
 

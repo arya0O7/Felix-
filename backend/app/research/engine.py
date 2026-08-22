@@ -6,22 +6,11 @@ AI observations, knowledge management, and human-in-the-loop promotion workflows
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from typing import Any
 
+from app.core.tasks import spawn_background_task
 from app.events.bus import Event, EventBus
-from app.shared.contracts.events import DomainEventType
-from app.shared.contracts.research import (
-    AIObservation,
-    BenchmarkComparison,
-    ExperimentStatus,
-    KnowledgeArticle,
-    PromotionRecord,
-    PromotionStage,
-    ResearchExperiment,
-    ResearchPerformanceMetrics,
-)
 from app.research.ai_assistant import AIResearchAssistant
 from app.research.benchmark import BenchmarkFramework
 from app.research.experiment_manager import ExperimentManager
@@ -29,6 +18,16 @@ from app.research.knowledge_base import KnowledgeBaseManager
 from app.research.parameter_lab import ParameterLaboratory
 from app.research.performance_analytics import ResearchPerformanceAnalytics
 from app.research.promotion_workflow import PromotionWorkflowManager
+from app.shared.contracts.events import DomainEventType
+from app.shared.contracts.research import (
+    AIObservation,
+    BenchmarkComparison,
+    ExperimentStatus,
+    PromotionRecord,
+    PromotionStage,
+    ResearchExperiment,
+    ResearchPerformanceMetrics,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -92,8 +91,4 @@ class ResearchEngine:
         if not self.event_bus:
             return
         event = Event(event_type=event_type, payload=payload)
-        try:
-            loop = asyncio.get_running_loop()
-            loop.create_task(self.event_bus.publish(event))
-        except RuntimeError:
-            pass
+        spawn_background_task(self.event_bus.publish(event))

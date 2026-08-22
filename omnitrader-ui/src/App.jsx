@@ -8,8 +8,9 @@ import MarketCalendar from './components/MarketCalendar';
 import TradingAgents from './components/TradingAgents';
 import './index.css';
 
-// Axios defaults
-axios.defaults.baseURL = 'http://localhost:8000';
+// Axios defaults — OmniTrader runs on :8100 (:8000 is the Hermes X backend).
+// Override with VITE_OMNITRADER_URL when pointing at a deployed instance.
+axios.defaults.baseURL = import.meta.env.VITE_OMNITRADER_URL || 'http://localhost:8100';
 
 function App() {
   const [activeTab, setActiveTab] = useState('dashboard');

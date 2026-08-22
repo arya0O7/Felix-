@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.shared.contracts.evidence import EvidenceItem
 
@@ -69,7 +69,7 @@ class EvidenceRegistry:
         for item in items:
             item_ts = item.timestamp
             if item_ts.tzinfo is None:
-                item_ts = item_ts.replace(tzinfo=timezone.utc)
+                item_ts = item_ts.replace(tzinfo=UTC)
 
             if item_ts < cutoff:
                 self._active_registry[scope_key].pop(item.id, None)

@@ -10,10 +10,15 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.events.bus import EventBus
-from app.shared.contracts.audit import AuditRecord, DecisionDiff, TimelineEvent, TradeStory
 from app.audit.engine import AuditEngine
 from app.audit.repository import AuditRepository
+from app.events.bus import EventBus
+from app.shared.contracts.audit import (
+    AuditRecord,
+    DecisionDiff,
+    TimelineEvent,
+    TradeStory,
+)
 
 logger = logging.getLogger(__name__)
 

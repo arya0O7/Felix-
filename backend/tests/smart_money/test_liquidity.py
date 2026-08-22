@@ -1,6 +1,6 @@
 """Tests for LiquidityAnalyzer."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.shared.contracts.candle import Candle
 from app.shared.contracts.structure import SwingPoint
@@ -23,7 +23,7 @@ def _make_candle(ts: datetime, high: float, low: float, close: float) -> Candle:
 class TestLiquidityAnalyzer:
     def test_detect_eqh_and_eql(self):
         analyzer = LiquidityAnalyzer(tolerance_pct=0.01)
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         t2 = base + timedelta(minutes=15)
 
         swings = [
@@ -68,7 +68,7 @@ class TestLiquidityAnalyzer:
 
     def test_detect_buy_side_sweep(self):
         analyzer = LiquidityAnalyzer()
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
 
         swings = [
             SwingPoint(

@@ -5,17 +5,16 @@ Uses mock AsyncSession since no db_session fixture exists in project conftest.
 
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.knowledge_graph.repository import KnowledgeGraphRepository
 from app.models.knowledge_graph import (
+    GraphMetadataModel,
     GraphNodeModel,
     GraphRelationshipModel,
-    GraphRelationshipHistoryModel,
-    GraphMetadataModel,
 )
 
 
@@ -60,7 +59,7 @@ class TestUpsertNode:
         existing.properties = {}
         mock_session.execute.return_value = MagicMock(scalar_one_or_none=lambda: existing)
 
-        node = await repo.upsert_node(
+        await repo.upsert_node(
             "existing_node", "instrument", "New Label", "market_data",
             properties={"updated": True},
         )

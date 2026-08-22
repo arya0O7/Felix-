@@ -30,7 +30,7 @@ def get_market_structure_service() -> MarketStructureService:
 
 def set_market_structure_service(service: MarketStructureService) -> None:
     """Set singleton MarketStructureService instance at app startup."""
-    global _market_structure_service  # noqa: PLW0603
+    global _market_structure_service
     _market_structure_service = service
 
 

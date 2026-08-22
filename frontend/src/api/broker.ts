@@ -1,12 +1,8 @@
 /* Broker API client (Phase 21). */
 
-const BASE = "/api/v1/broker";
+import { fetchJson } from "../lib/http";
 
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json();
-}
+const BASE = "/api/v1/broker";
 
 export async function getStatus() {
   return fetchJson<{
@@ -21,6 +17,7 @@ export async function getStatus() {
 export async function getAccount() {
   return fetchJson<{
     login: number;
+    server?: string;
     balance: number;
     equity: number;
     margin: number;

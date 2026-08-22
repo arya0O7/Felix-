@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-from typing import Any
-
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app.market_intelligence.connectors.economic_calendar import EconomicCalendarConnector
+from app.market_intelligence.connectors.economic_calendar import (
+    EconomicCalendarConnector,
+)
 from app.market_intelligence.service import MarketIntelligenceService
 
 router = APIRouter()
@@ -44,7 +43,7 @@ async def list_events(
             from_date=from_date,
         )
     except Exception as e:
-        raise HTTPException(500, f"Failed to fetch events: {e}")
+        raise HTTPException(500, f"Failed to fetch events: {e}") from e
 
 
 @router.get("/calendar", response_model=list[dict])
@@ -55,7 +54,7 @@ async def get_calendar(
     try:
         return await svc.get_upcoming_high_impact(limit=50)
     except Exception as e:
-        raise HTTPException(500, f"Failed to fetch calendar: {e}")
+        raise HTTPException(500, f"Failed to fetch calendar: {e}") from e
 
 
 @router.get("/market-status", response_model=list[dict])
@@ -67,7 +66,7 @@ async def get_market_status(
     try:
         return await svc.get_market_status(exchange=exchange)
     except Exception as e:
-        raise HTTPException(500, f"Failed to fetch market status: {e}")
+        raise HTTPException(500, f"Failed to fetch market status: {e}") from e
 
 
 @router.get("/sources", response_model=list[dict])
@@ -78,7 +77,7 @@ async def list_sources(
     try:
         return await svc.get_sources()
     except Exception as e:
-        raise HTTPException(500, f"Failed to fetch sources: {e}")
+        raise HTTPException(500, f"Failed to fetch sources: {e}") from e
 
 
 @router.get("/health", response_model=list[dict])
@@ -89,7 +88,7 @@ async def get_health(
     try:
         return await svc.get_health()
     except Exception as e:
-        raise HTTPException(500, f"Failed to fetch health: {e}")
+        raise HTTPException(500, f"Failed to fetch health: {e}") from e
 
 
 @router.post("/fetch/{source_id}", response_model=dict)
@@ -102,9 +101,9 @@ async def fetch_source(
         count = await svc.fetch_source(source_id)
         return {"source_id": source_id, "records_fetched": count, "status": "ok"}
     except ValueError as e:
-        raise HTTPException(404, str(e))
+        raise HTTPException(404, str(e)) from e
     except Exception as e:
-        raise HTTPException(500, f"Fetch failed: {e}")
+        raise HTTPException(500, f"Fetch failed: {e}") from e
 
 
 @router.post("/fetch-all", response_model=dict)
@@ -116,7 +115,7 @@ async def fetch_all(
         results = await svc.fetch_all()
         return {"results": results, "status": "ok"}
     except Exception as e:
-        raise HTTPException(500, f"Fetch all failed: {e}")
+        raise HTTPException(500, f"Fetch all failed: {e}") from e
 
 
 @router.get("/stats", response_model=dict)
@@ -127,7 +126,7 @@ async def get_stats(
     try:
         return await svc.get_stats()
     except Exception as e:
-        raise HTTPException(500, f"Failed to fetch stats: {e}")
+        raise HTTPException(500, f"Failed to fetch stats: {e}") from e
 
 
 @router.get("/volatility", response_model=list[dict])
@@ -140,7 +139,7 @@ async def get_volatility(
     try:
         return await svc.get_volatility(symbol=symbol, limit=limit)
     except Exception as e:
-        raise HTTPException(500, f"Failed to fetch volatility: {e}")
+        raise HTTPException(500, f"Failed to fetch volatility: {e}") from e
 
 
 @router.post("/sources/register", response_model=dict)
@@ -154,4 +153,4 @@ async def register_source(
         await svc.register_connector(connector)
         return {"source_id": source_id, "status": "registered", "name": name}
     except Exception as e:
-        raise HTTPException(500, f"Failed to register source: {e}")
+        raise HTTPException(500, f"Failed to register source: {e}") from e

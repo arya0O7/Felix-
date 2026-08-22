@@ -12,9 +12,10 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.audit.service import AuditService
 from app.core.database import get_db
 from app.shared.contracts.audit import (
     AuditRecordListResponse,
@@ -23,7 +24,6 @@ from app.shared.contracts.audit import (
     TimelineEvent,
     TradeStoryResponse,
 )
-from app.audit.service import AuditService
 
 logger = logging.getLogger(__name__)
 

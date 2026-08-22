@@ -64,10 +64,31 @@ select = [
 ]
 ignore = [
     "E501",  # line too long (handled by black)
+    # --- Project-wide stylistic exemptions (documented contract) ---
+    # FastAPI's dependency-injection pattern requires calls in argument
+    # defaults (Depends(get_db), Query(...)); B008 false-positives on all of them.
+    "B008",
+    # Moving imports into TYPE_CHECKING blocks breaks FastAPI's runtime
+    # annotation resolution (get_type_hints) and SQLAlchemy mapper
+    # configuration, so TCH suggestions are deliberately not applied here.
+    "TC001", "TC002", "TC003",
+    # Mutable defaults on Pydantic models / frozen dataclasses are intentional;
+    # the ClassVar autofix would exclude real fields from those models.
+    "RUF012",
+    # (str, Enum) -> StrEnum migration changes str()/serialization behaviour.
+    "UP042",
 ]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
+
+[tool.ruff.lint.per-file-ignores]
+# PyTorch conventions: `import torch.nn.functional as F`, uppercase
+# tensor/argument names (T, B, C) follow the official Kronos API surface.
+"app/ml/kronos/*" = ["N803", "N806", "N812"]
+# Canonical MetaTrader5 import alias used by the official docs.
+"app/broker/adapters/mt5.py" = ["N813"]
+"app/market_data/providers/mt5.py" = ["N813"]
 
 [tool.black]
 target-version = ["py312"]

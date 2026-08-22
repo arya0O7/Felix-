@@ -1,6 +1,6 @@
 """Tests for the Data Validator."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.market_data.schemas import Candle
 from app.market_data.validator import (
@@ -41,7 +41,7 @@ class TestValidateCandle:
 
     def test_invalid_high_too_low(self) -> None:
         candle = _make_candle(
-            datetime.now(timezone.utc),
+            datetime.now(UTC),
             open_=1.10000,
             high=1.09900,  # Below open
             close=1.10100,
@@ -52,7 +52,7 @@ class TestValidateCandle:
 
     def test_invalid_low_too_high(self) -> None:
         candle = _make_candle(
-            datetime.now(timezone.utc),
+            datetime.now(UTC),
             open_=1.10000,
             low=1.10050,  # Above open
             close=1.10100,
@@ -62,7 +62,7 @@ class TestValidateCandle:
 
     def test_invalid_high_less_than_low(self) -> None:
         candle = _make_candle(
-            datetime.now(timezone.utc),
+            datetime.now(UTC),
             high=1.09500,
             low=1.10500,
         )
@@ -71,7 +71,7 @@ class TestValidateCandle:
 
     def test_negative_price(self) -> None:
         candle = _make_candle(
-            datetime.now(timezone.utc),
+            datetime.now(UTC),
             open_=-1.0,
         )
         result = validate_candle(candle)
@@ -79,7 +79,7 @@ class TestValidateCandle:
 
     def test_zero_candle(self) -> None:
         candle = _make_candle(
-            datetime.now(timezone.utc),
+            datetime.now(UTC),
             open_=0.0,
             high=0.0,
             low=0.0,
@@ -103,7 +103,7 @@ class TestValidateCandles:
         assert "Empty candle list" in result.warnings
 
     def test_duplicate_timestamps(self) -> None:
-        ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         candles = [
             _make_candle(ts),
             _make_candle(ts),  # Duplicate
@@ -112,7 +112,7 @@ class TestValidateCandles:
         assert result.is_valid is False
 
     def test_multiple_symbols_in_batch(self) -> None:
-        ts = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        ts = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         c1 = Candle(
             symbol="EURUSD", timeframe="M15", timestamp=ts,
             open=1.1, high=1.2, low=1.0, close=1.15,
@@ -129,7 +129,7 @@ class TestDetectGaps:
     """Test gap detection."""
 
     def test_no_gaps(self) -> None:
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         candles = [
             _make_candle(base + timedelta(minutes=15 * i))
             for i in range(10)
@@ -138,7 +138,7 @@ class TestDetectGaps:
         assert len(gaps) == 0
 
     def test_detects_gap(self) -> None:
-        base = datetime(2024, 1, 15, 10, 0, tzinfo=timezone.utc)
+        base = datetime(2024, 1, 15, 10, 0, tzinfo=UTC)
         candles = [
             _make_candle(base),                              # 10:00
             _make_candle(base + timedelta(minutes=15)),      # 10:15

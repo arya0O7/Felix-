@@ -6,7 +6,6 @@ Generates scenario predictions using Kronos Transformer K-Line forecasting.
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from app.ml.kronos import get_kronos_service
 from app.scenarios.generators.base import BaseScenarioGenerator
@@ -67,6 +66,7 @@ class KronosScenarioGenerator(BaseScenarioGenerator):
                     trigger_conditions=[
                         "Kronos Foundation Model confidence >= 70%",
                         f"Price breaks above {base_price}",
+                        f"Price reaches Kronos forecast target {target_price}",
                     ],
                     invalidation_conditions=[
                         f"Price breaches Kronos lower band at {invalidation_price}",

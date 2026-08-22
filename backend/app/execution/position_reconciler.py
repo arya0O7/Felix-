@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
 
-from app.shared.contracts.execution import ExecutionPosition, ResyncResponse
 from app.execution.adapters.base import BaseBrokerAdapter
+from app.shared.contracts.execution import ExecutionPosition, ResyncResponse
 
 logger = logging.getLogger(__name__)
 

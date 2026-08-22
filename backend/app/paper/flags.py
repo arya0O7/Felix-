@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 from app.core import clock
 from app.shared.contracts.paper import FeatureFlag
@@ -45,11 +44,7 @@ class FeatureFlagManager:
         if not flag or not flag.enabled:
             return False
 
-        if flag.target_symbols and symbol:
-            if symbol not in flag.target_symbols:
-                return False
-
-        return True
+        return not (flag.target_symbols and symbol and symbol not in flag.target_symbols)
 
     def toggle_flag(self, flag_name: str, enabled: bool | None = None) -> FeatureFlag | None:
         """Toggle or set feature flag state."""

@@ -1,9 +1,8 @@
 """Unit tests for PositionManager."""
 
-import pytest
 
-from app.shared.contracts.paper import OrderStatus, OrderType, PaperOrder, PositionSide
 from app.paper.position_manager import PositionManager
+from app.shared.contracts.paper import OrderStatus, OrderType, PaperOrder, PositionSide
 
 
 def test_position_lifecycle_and_stop_loss():

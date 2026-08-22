@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.market_structure.confidence import ConfidenceCalculator
 from app.shared.contracts.structure import (
@@ -13,7 +13,7 @@ class TestConfidenceCalculator:
     def test_high_confidence(self):
         calc = ConfidenceCalculator()
         flags = MajorStructureFlags(hh=True, hl=True)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         swings = [
             SwingPoint(
                 id=str(i),

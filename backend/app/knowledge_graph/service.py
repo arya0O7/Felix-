@@ -7,7 +7,6 @@ Single entry point for API endpoints following the pattern used across Hermes X.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
 
@@ -16,7 +15,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.knowledge_graph.causal_analysis import CausalAnalysisEngine
 from app.knowledge_graph.engine import KnowledgeGraphEngine
 from app.knowledge_graph.query_engine import GraphQueryEngine
-from app.knowledge_graph.repository import KnowledgeGraphRepository
 from app.knowledge_graph.semantic_search import SemanticSearchEngine
 from app.shared.contracts.knowledge_graph import (
     CausalChain,

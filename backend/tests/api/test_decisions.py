@@ -1,6 +1,6 @@
 """Tests for Decision REST API Endpoints."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -17,13 +17,13 @@ from app.shared.contracts.decision import (
 
 
 @pytest.fixture
-def client():
-    return TestClient(app)
+def client(auth_headers):
+    return TestClient(app, headers=auth_headers)
 
 
 @pytest.fixture
 def sample_decision():
-    ts = datetime.now(timezone.utc)
+    ts = datetime.now(UTC)
     candidate = TradeCandidate(
         candidate_id="c1",
         symbol="XAUUSD",

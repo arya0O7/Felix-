@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     jwt_secret: str
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = Field(default=30, ge=1, le=1440)
+    refresh_token_expire_days: int = Field(default=7, ge=1, le=90)
     auth_required: bool = True
 
     # --- External Data Providers ---
@@ -74,6 +75,13 @@ class Settings(BaseSettings):
     redis_db: int = 0
     redis_password: str | None = None
 
+    # --- Cross-system event bridge (Redis Streams) ---
+    # Mirrors Hermes X domain events to OmniTrader (and back) over Redis
+    # Streams. Disabled by default; requires a reachable Redis instance.
+    events_bridge_enabled: bool = False
+    events_bridge_publish_stream: str = "hermesx:events"
+    events_bridge_subscribe_stream: str = "omnitrader:events"
+
     @property
     def redis_url(self) -> str:
         """Construct Redis connection URL."""
@@ -82,7 +90,31 @@ class Settings(BaseSettings):
         return f"redis://{self.redis_host}:{self.redis_port}/{self.redis_db}"
 
     # --- CORS ---
-    cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000"]
+    cors_origins: list[str] = [
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:3000",
+    ]
+
+    # --- OmniTrader bridge ---
+    # OmniTrader is a separate FastAPI service in this repo (omnitrader/api/server.py).
+    # It is an optional peer: when it is unreachable the bridge routes return 503
+    # and the rest of the application is unaffected.
+    omnitrader_url: str = "http://localhost:8100"
+    omnitrader_timeout_seconds: float = Field(default=120.0, gt=0)
+
+    # --- MT5 Broker ---
+    # Preferred source is the HERMES_-prefixed vars (backend/.env works out of
+    # the box). The adapter also accepts unprefixed MT5_* process env vars for
+    # backwards compatibility. Numeric fields use None so the adapter can tell
+    # "not configured" apart from a real value.
+    mt5_login: str = ""
+    mt5_password: str = ""
+    mt5_server: str = ""
+    mt5_path: str | None = None
+    mt5_timeout_ms: int | None = None
+    mt5_reconnect_interval_ms: int | None = None
+    broker_mode: str = ""
 
     # --- Logging ---
     log_level: str = "INFO"

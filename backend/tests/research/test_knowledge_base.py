@@ -1,6 +1,5 @@
 """Unit tests for KnowledgeBaseManager."""
 
-import pytest
 
 from app.research.knowledge_base import KnowledgeBaseManager
 

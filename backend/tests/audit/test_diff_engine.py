@@ -1,6 +1,5 @@
 """Tests for DecisionDiffEngine."""
 
-import pytest
 
 from app.audit.diff_engine import DecisionDiffEngine
 from app.audit.engine import AuditEngine
