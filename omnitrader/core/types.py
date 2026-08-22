@@ -131,6 +131,8 @@ class EventType(str, Enum):
     ORDER_REJECTED = "ORDER_REJECTED"
     RISK_ALERT = "RISK_ALERT"
     SYSTEM_HEARTBEAT = "SYSTEM_HEARTBEAT"
+    # Events arriving from the Hermes X bridge (original type kept in metadata)
+    EXTERNAL = "EXTERNAL"
 
 
 # ---------------------------------------------------------------------------

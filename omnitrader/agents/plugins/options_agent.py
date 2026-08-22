@@ -41,8 +41,3 @@ class OptionsAgent(BaseAgent):
             "Analyze the options market. Is IV high/low? Any strategy opportunity? "
             "What's the market's expectation vs technicals?"
         )
-
-
-# Re-register in the agent map after import
-from omnitrader.core.orchestrator import _AGENT_MAP
-_AGENT_MAP["options"] = OptionsAgent

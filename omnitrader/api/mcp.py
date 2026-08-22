@@ -8,8 +8,9 @@ import sys
 import httpx
 from mcp.server.fastmcp import FastMCP
 
-# Define base URL from environment or fallback to default FastAPI dev server port
-BASE_URL = os.environ.get("OMNITRADER_API_URL", "http://localhost:8000").rstrip("/")
+# Base URL for the OmniTrader service. It runs on :8100 — :8000 is the Hermes X
+# backend, which speaks a different API.
+BASE_URL = os.environ.get("OMNITRADER_API_URL", "http://localhost:8100").rstrip("/")
 
 mcp = FastMCP(
     "omnitrader",
@@ -27,12 +28,12 @@ client = httpx.Client(base_url=BASE_URL, timeout=120.0)
 def check_health() -> str:
     """Check if the OmniTrader backend is reachable."""
     try:
-        r = client.get("/api/portfolio")
+        r = client.get("/health")
         if r.status_code == 200:
-            return "OmniTrader backend is ONLINE and healthy."
-        return f"OmniTrader backend returned status code {r.status_code}."
+            return f"OmniTrader backend is ONLINE and healthy at {BASE_URL}. {r.text}"
+        return f"OmniTrader backend at {BASE_URL} returned status code {r.status_code}."
     except Exception as e:
-        return f"OmniTrader backend is OFFLINE: {e}"
+        return f"OmniTrader backend at {BASE_URL} is OFFLINE: {e}"
 
 @mcp.tool()
 def get_portfolio() -> dict:

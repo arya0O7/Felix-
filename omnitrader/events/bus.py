@@ -96,6 +96,14 @@ class EventBus:
         """Subscribe a handler to ALL event types."""
         self._wildcard_handlers.append(handler)
 
+    def unsubscribe_all(self, handler: EventHandler) -> bool:
+        """Remove a wildcard handler. Returns True if found."""
+        try:
+            self._wildcard_handlers.remove(handler)
+            return True
+        except ValueError:
+            return False
+
     def unsubscribe(self, event_type: EventType, handler: EventHandler) -> bool:
         """Remove a handler. Returns True if found."""
         try:

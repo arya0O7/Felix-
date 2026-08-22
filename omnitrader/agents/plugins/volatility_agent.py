@@ -45,7 +45,3 @@ class VolatilityAgent(BaseAgent):
             "Current volatility environment assessment. Is vol elevated or suppressed? "
             "What's the trend (expanding/contracting)? Position sizing recommendations?"
         )
-
-
-from omnitrader.core.orchestrator import _AGENT_MAP
-_AGENT_MAP["volatility"] = VolatilityAgent

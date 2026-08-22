@@ -41,7 +41,3 @@ class CryptoAgent(BaseAgent):
             "Analyze from a crypto-native perspective. Consider market structure, "
             "liquidity, regulatory news, and on-chain signals."
         )
-
-
-from omnitrader.core.orchestrator import _AGENT_MAP
-_AGENT_MAP["crypto"] = CryptoAgent

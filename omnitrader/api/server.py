@@ -60,6 +60,7 @@ orchestrator: Orchestrator
 policy_engine: PolicyEngine
 market_calendar: MarketCalendar
 outbox_store: OutboxStore
+event_bridge = None
 
 
 # ---------------------------------------------------------------------------
@@ -70,7 +71,7 @@ outbox_store: OutboxStore
 async def lifespan(app: FastAPI):
     """Startup and shutdown hooks for Phase 3 infrastructure."""
     # Startup
-    global paper_trader, memory, orchestrator, policy_engine, market_calendar, outbox_store
+    global paper_trader, memory, orchestrator, policy_engine, market_calendar, outbox_store, event_bridge
 
     paper_trader = PaperTrader()
     memory = TradeMemory()
@@ -90,6 +91,21 @@ async def lifespan(app: FastAPI):
 
     # Event bus
     bus = get_event_bus()
+
+    # Cross-system event bridge (Redis Streams) — active only when a Redis URL
+    # is configured; degrades gracefully when Redis is unreachable.
+    global event_bridge
+    redis_url = getattr(cfg, "redis_url", None)
+    if redis_url:
+        try:
+            import redis as sync_redis
+
+            from omnitrader.events.redis_bridge import RedisEventBridge
+
+            event_bridge = RedisEventBridge(bus, sync_redis.Redis.from_url(redis_url))
+            event_bridge.start()
+        except Exception as exc:
+            log.warning("Event bridge could not start: %s", exc)
 
     # Delivery router
     router = get_delivery_router()
@@ -112,6 +128,8 @@ async def lifespan(app: FastAPI):
     yield
 
     # Shutdown
+    if event_bridge is not None:
+        event_bridge.stop()
     from omnitrader.scheduler.scheduler import get_scheduler as gs
     sched = gs()
     if sched.running:
